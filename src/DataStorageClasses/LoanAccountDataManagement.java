@@ -142,7 +142,7 @@ public class LoanAccountDataManagement {
             String loanAccountInterestType_temp,
             BigDecimal loanAccountInterestRate_temp,
             BigDecimal loanAccountNumberInYears_temp
-            ) throws SQLException {
+    ) throws SQLException {
         
         String sql_0 = """
                        INSERT INTO loanAccounts (
@@ -182,6 +182,10 @@ public class LoanAccountDataManagement {
                 }
                 
                 connection.commit();
+                
+                BorrowerDataManagement borrowerDataManagement = new BorrowerDataManagement();
+                borrowerDataManagement.updateBorrowerStatus(loanAccountBorrowerID_temp, "ACTIVE", "SYSTEM");
+                
                 return generatedKey;
             } catch (SQLException | RuntimeException e) {
             
@@ -357,6 +361,80 @@ public class LoanAccountDataManagement {
                 try {
                 
                     connection.rollback();
+                } catch (SQLException rollBackError) {
+                
+                    e.addSuppressed(rollBackError);
+                }
+                
+                throw e;
+            }
+        }
+    }
+    
+    public void updateLoanAccountStatus(int loanAccountID_temp, String newLoanAccountStatus_temp, String modifiedBy_temp) throws SQLException {
+        
+        String sql_0 = """
+                       SELECT loanAccountStatus
+                       FROM loanAccount
+                       WHERE loanAccountID = ?
+                       FOR UPDATE
+                       """;
+        
+        String sql_1 = """
+                       UPDATE loanAccounts
+                       SET loanAccountStatus = ?
+                       WHERE borrowerID = ?
+                       """;
+        
+        try (Connection connection = DatabaseConnection.getConnection()) {
+        
+            connection.setAutoCommit(false);
+            
+            try {
+            
+                String oldValue;
+                try (PreparedStatement pstmt = connection.prepareStatement(sql_0)) {
+
+                    pstmt.setInt(1, loanAccountID_temp);
+                    
+                    try (ResultSet result = pstmt.executeQuery()) {
+                    
+                        if (!result.next()) {
+                        
+                            throw new SQLException("Loan account not found.");
+                        }
+                        
+                        oldValue = result.getString("loanAccountStatus");
+                    }
+
+                }
+                
+                if (java.util.Objects.equals(oldValue, newLoanAccountStatus_temp)) {
+                
+                    connection.rollback();
+                    return;
+                }
+                
+                try (PreparedStatement pstmt = connection.prepareStatement(sql_1)) {
+                
+                    pstmt.setInt(2, loanAccountID_temp);
+                    pstmt.setString(1, newLoanAccountStatus_temp);
+                    
+                    int rowsAffected = pstmt.executeUpdate();
+                
+                    if (rowsAffected == 0) {
+                    
+                        throw new SQLException("Failed to update loan account status.");
+                    }
+                }
+                
+                connection.commit();
+            } catch (SQLException | RuntimeException e) {
+            
+                try {
+                
+                    connection.rollback();
+                    
                 } catch (SQLException rollBackError) {
                 
                     e.addSuppressed(rollBackError);

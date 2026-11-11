@@ -89,49 +89,53 @@ public class BorrowerDataManagement {
                      """;
         
         try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement pstmt = connection.prepareStatement(sql);
-             ResultSet result = pstmt.executeQuery()
+             PreparedStatement pstmt = connection.prepareStatement(sql)
         ) {
-        
-            if (!result.next()) {
             
-                throw new SQLException("Borrower not found.");
+            pstmt.setInt(1, borrowerID_temp);
+            
+            try (ResultSet result = pstmt.executeQuery()) {
+            
+                if (!result.next()) {
+            
+                    throw new SQLException("Borrower not found.");
+                }
+
+                int borrowerID = result.getInt("borrowerID");
+                String borrowerName = result.getString("borrowerName");
+
+                java.sql.Date sqlBorrowerBirthday = result.getDate("borrowerBirthday");
+                LocalDate borrowerBirthday = sqlBorrowerBirthday.toLocalDate();
+
+                String sqlBorrowerGender = result.getString("borrowerGender");
+                char borrowerGender = (sqlBorrowerGender != null) ? sqlBorrowerGender.charAt(0) : '\0';
+
+                String borrowerAddress = result.getString("borrowerAddress");
+                String borrowerPhoneNo = result.getString("borrowerPhoneNo");
+                String borrowerEmailAddress = result.getString("borrowerEmailAddress");
+                String borrowerStatus = result.getString("borrowerStatus");
+
+                Timestamp sqlBorrowerDateOfCreation = result.getTimestamp("borrowerDateOfCreation");
+                LocalDateTime borrowerDateOfCreation = (sqlBorrowerDateOfCreation != null) ? sqlBorrowerDateOfCreation.toLocalDateTime() : null;
+
+                Timestamp sqlBorrwerLatestUpdate = result.getTimestamp("borrowerLatestUpdate");
+                LocalDateTime borrwerLatestUpdate = (sqlBorrwerLatestUpdate != null) ? sqlBorrwerLatestUpdate.toLocalDateTime() : null;
+
+                borrower = new BorrowerDetails(
+                        borrowerID,
+                        borrowerName,
+                        borrowerBirthday,
+                        borrowerGender,
+                        borrowerAddress,
+                        borrowerPhoneNo,
+                        borrowerEmailAddress,
+                        borrowerStatus,
+                        borrowerDateOfCreation,
+                        borrwerLatestUpdate
+                );
+
+                return borrower;
             }
-                
-            int borrowerID = result.getInt("borrowerID");
-            String borrowerName = result.getString("borrowerName");
-
-            java.sql.Date sqlBorrowerBirthday = result.getDate("borrowerBirthday");
-            LocalDate borrowerBirthday = sqlBorrowerBirthday.toLocalDate();
-
-            String sqlBorrowerGender = result.getString("borrowerGender");
-            char borrowerGender = (sqlBorrowerGender != null) ? sqlBorrowerGender.charAt(0) : '\0';
-
-            String borrowerAddress = result.getString("borrowerAddress");
-            String borrowerPhoneNo = result.getString("borrowerPhoneNo");
-            String borrowerEmailAddress = result.getString("borrowerEmailAddress");
-            String borrowerStatus = result.getString("borrowerStatus");
-
-            Timestamp sqlBorrowerDateOfCreation = result.getTimestamp("borrowerDateOfCreation");
-            LocalDateTime borrowerDateOfCreation = (sqlBorrowerDateOfCreation != null) ? sqlBorrowerDateOfCreation.toLocalDateTime() : null;
-
-            Timestamp sqlBorrwerLatestUpdate = result.getTimestamp("borrowerLatestUpdate");
-            LocalDateTime borrwerLatestUpdate = (sqlBorrwerLatestUpdate != null) ? sqlBorrwerLatestUpdate.toLocalDateTime() : null;
-
-            borrower = new BorrowerDetails(
-                    borrowerID,
-                    borrowerName,
-                    borrowerBirthday,
-                    borrowerGender,
-                    borrowerAddress,
-                    borrowerPhoneNo,
-                    borrowerEmailAddress,
-                    borrowerStatus,
-                    borrowerDateOfCreation,
-                    borrwerLatestUpdate
-            );
-                    
-            return borrower;
         }
     }
     
@@ -390,7 +394,7 @@ public class BorrowerDataManagement {
                     return;
                 }
                 
-                try (PreparedStatement pstmt = connection.prepareStatement(sql_3)) {
+                try (PreparedStatement pstmt = connection.prepareStatement(sql_1)) {
                 
                     pstmt.setInt(2, borrowerID_temp);
                     pstmt.setString(1, newBorrowerAddress_temp);
@@ -404,7 +408,7 @@ public class BorrowerDataManagement {
                 }
                 
                 int generatedKey;
-                try (PreparedStatement pstmt = connection.prepareStatement(sql_1, Statement.RETURN_GENERATED_KEYS)) {
+                try (PreparedStatement pstmt = connection.prepareStatement(sql_2, Statement.RETURN_GENERATED_KEYS)) {
                 
                     pstmt.setInt(1, borrowerID_temp);
                     pstmt.setString(2, (modifiedBy_temp == null || modifiedBy_temp.isBlank()) ? null : modifiedBy_temp);
@@ -421,7 +425,7 @@ public class BorrowerDataManagement {
                     }
                 }
                 
-                try (PreparedStatement pstmt = connection.prepareStatement(sql_2)) {
+                try (PreparedStatement pstmt = connection.prepareStatement(sql_3)) {
                 
                     pstmt.setInt(1, generatedKey);
                     pstmt.setString(2, "borrower.borrowerAddress");

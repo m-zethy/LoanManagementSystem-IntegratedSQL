@@ -1,146 +1,125 @@
 package ManagementClasses;
 
 import DomainClasses.LoanAccountDetails;
-import DataStorageClasses.*;
+import DataStorageClasses.LoanAccountDataManagement;
+
+import java.sql.SQLException;
+import java.math.BigDecimal;
 
 import java.util.HashMap;
-import java.util.ArrayList;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public class LoanAccountManagement {
 
-    private HashMap<Integer, LoanAccountDetails> loanAccountsContainer;
-    private FileAccountRepository accountDeclarations;
-    private IdGenerator idGeneratorDeclaration;
+    private static LoanAccountDataManagement loanAccountDataManagement;
+    private static LoanCalculator calculator;
 
     public LoanAccountManagement() {
 
-        loanAccountsContainer = new HashMap<>();
-        accountDeclarations = new FileAccountRepository();
-        idGeneratorDeclaration = new IdGenerator();
-
-        loanAccountsContainer.putAll(accountDeclarations.loadLoanAccounts());
+        loanAccountDataManagement = new LoanAccountDataManagement();
     }
 
-    public void saveLoanAccountFile_temp() {
-        accountDeclarations.saveLoanAccounts(loanAccountsContainer);
-    }
+    public String getLoanAccountStatus(int loanAccountID) throws SQLException {
 
-    public String getLoanAccountStatus(int borrowerID) {
-
-        LoanAccountDetails loanAccount = loanAccountsContainer.get(borrowerID);
-
-        if (loanAccount == null) {
-            return null;
-        }
+        LoanAccountDetails loanAccount = loanAccountDataManagement.getLoanAccount(loanAccountID);
 
         return loanAccount.getLoanAccountLoanStatus();
     }
 
-    public LocalDate getLoanAccountDate_temp(int borrowerID) {
+    public LocalDateTime getLoanAccountDateOfCreation_temp(int loanAccountID) throws SQLException {
 
-        LoanAccountDetails loanAccount = loanAccountsContainer.get(borrowerID);
+        LoanAccountDetails loanAccount = loanAccountDataManagement.getLoanAccount(loanAccountID);
 
-        if (loanAccount == null) {
-            return null;
-        }
-
-        return loanAccount.getLoanAccountDateOfStart();
+        return loanAccount.getLoanAccountDateOfcreation();
     }
 
-    public double getLoanAccountFV_temp(int borrowerID) {
+    public BigDecimal getLoanAccountFutureValue_temp(int loanAccountID) throws SQLException {
+        
+        LoanAccountDetails loanAccount = loanAccountDataManagement.getLoanAccount(loanAccountID);
+        
+        String loanAccountInterestType = loanAccount.getLoanAccountInterestType();
+        BigDecimal loanAccountPrincipalAmount = loanAccount.getLoanAccountPrincipalAmount();
+        BigDecimal loanAccountInterestRate = loanAccount.getLoanAccountInterestRate();
+        BigDecimal loanAccountNumberInYears = loanAccount.getLoanAccountNumberInYears();
+        
+        calculator = new LoanCalculator();
+        
+        BigDecimal loanAccountFutureValue;
+        if (loanAccountInterestType.toLowerCase().contains("simple")) {
+        
+            loanAccountFutureValue = calculator.calculateSimpleInterestFV(
+                    loanAccountPrincipalAmount, 
+                    loanAccountInterestRate, 
+                    loanAccountNumberInYears
+            );
+        } else if (loanAccountInterestType.toLowerCase().contains("compound")) {
+        
+            loanAccountFutureValue = calculator.calculateCompoundInterestFV(
+                    loanAccountPrincipalAmount, 
+                    loanAccountInterestRate, 
+                    loanAccountNumberInYears
+            );
+        } else throw new SQLException("Failed to retrieve proper interest type.");
 
-        LoanAccountDetails loanAccount = loanAccountsContainer.get(borrowerID);
-
-        if (loanAccount == null) {
-            return 0.0;
-        }
-
-        return loanAccount.getLoanAccountFutureValue();
+        return loanAccountFutureValue;
     }
 
     public int createLoanAccount(
         int loanAccountBorrowerID_temp,
-        String loanAccountBorrowerName_temp,
-        double loanAccountPrincipalAmount_temp,
+        BigDecimal loanAccountPrincipalAmount_temp,
         String loanAccountInterestType_temp,
-        double loanAccountInterestRate_temp,
-        double loanAccountTimeNumber_temp,
-        String loanAccountTimeType_temp,
-        LocalDate loanAccountDateOfStart_temp,
-        String loanAccountLoanStatus_temp
-    ) {
-
-        int loanAccountID_temp = idGeneratorDeclaration.newIdGeneratorLoanAccount();
-
-        LoanAccountDetails newLoanAccount = new LoanAccountDetails(
-            loanAccountID_temp,
-            loanAccountBorrowerID_temp,
-            loanAccountBorrowerName_temp,
-            loanAccountPrincipalAmount_temp,
-            loanAccountInterestType_temp,
-            loanAccountInterestRate_temp,
-            loanAccountTimeNumber_temp,
-            loanAccountTimeType_temp,
-            loanAccountDateOfStart_temp,
-            loanAccountLoanStatus_temp
+        BigDecimal loanAccountInterestRate_temp,
+        BigDecimal loanAccountNumberInYears_temp
+    ) throws SQLException {
+        
+        calculator = new LoanCalculator();
+        
+        BigDecimal loanAccountOutstandingBalance = null;
+        if (loanAccountInterestType_temp.toLowerCase().contains("simple")) {
+        
+            calculator.calculateSimpleInterestFV(
+                    loanAccountPrincipalAmount_temp, 
+                    loanAccountInterestRate_temp, 
+                    loanAccountNumberInYears_temp
+            );
+        } else if (loanAccountInterestType_temp.toLowerCase().contains("compound")) {
+        
+            calculator.calculateCompoundInterestFV(
+                    loanAccountPrincipalAmount_temp, 
+                    loanAccountInterestRate_temp, 
+                    loanAccountNumberInYears_temp
+            );
+        } else throw new IllegalArgumentException("Interest type is not under option.");
+        
+        int loanAccountID_temp = loanAccountDataManagement.insertLoanAccount(
+                loanAccountBorrowerID_temp, 
+                loanAccountPrincipalAmount_temp, 
+                loanAccountInterestType_temp, 
+                loanAccountInterestRate_temp, 
+                loanAccountNumberInYears_temp,
+                loanAccountOutstandingBalance
         );
-
-        loanAccountsContainer.put(loanAccountID_temp, newLoanAccount);
 
         return loanAccountID_temp;
     }
 
-    public LoanAccountDetails getLoanAccountByID(int loanAccountID_temp) {
+    public LoanAccountDetails getLoanAccountByID(int loanAccountID_temp) throws SQLException {
 
-        return loanAccountsContainer.get(loanAccountID_temp);
+        return loanAccountDataManagement.getLoanAccount(loanAccountID_temp);
     }
 
-    public ArrayList<LoanAccountDetails> getLoanAccountByBorrowerID(
-        int loanAccountBorrowerID_temp
-    ) {
+    public void deleteLoanAccountDetails(int loanAccountID_temp) throws SQLException {
 
-        ArrayList<LoanAccountDetails> listOfLoanAccounts = new ArrayList<>();
-
-        for (LoanAccountDetails loanAccount : loanAccountsContainer.values()) {
-
-            int loanAccountBorrowerID = loanAccount.getLoanAccountBorrowerID();
-
-            if (loanAccountBorrowerID == loanAccountBorrowerID_temp) {
-                listOfLoanAccounts.add(loanAccount);
-            }
-        }
-
-        return listOfLoanAccounts;
+        loanAccountDataManagement.deleteLoanAccount(loanAccountID_temp);
     }
 
-    public void deleteLoanAccountDetails(int loanAccountID_temp) {
+    public void changeLoanAccountStatus(int loanAccountID_temp, String newLoanAccountStatus) throws SQLException {
 
-        if (!loanAccountsContainer.containsKey(loanAccountID_temp)) {
-            // Notification Alert --- //
-            return;
-        }
-
-        loanAccountsContainer.remove(loanAccountID_temp);
+        loanAccountDataManagement.updateLoanAccountStatus(loanAccountID_temp, newLoanAccountStatus, "SYSTEM");
     }
 
-    public void changeLoanAccountStatus(
-        int loanAccountID_temp,
-        String newLoanAccountStatus
-    ) {
+    public HashMap<Integer, LoanAccountDetails> getAllLoanAccounts() throws SQLException {
 
-        if (!loanAccountsContainer.containsKey(loanAccountID_temp)) {
-            // Notification Alert --- //
-            return;
-        }
-
-        LoanAccountDetails loanAccount = loanAccountsContainer.get(loanAccountID_temp);
-
-        loanAccount.setLoanAccountLoanStatus(newLoanAccountStatus);
-    }
-
-    public HashMap<Integer, LoanAccountDetails> getAllLoanAccounts() {
-
-        return loanAccountsContainer;
+        return loanAccountDataManagement.getLoanAccountsDatabase();
     }
 }

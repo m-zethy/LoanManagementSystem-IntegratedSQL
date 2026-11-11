@@ -2,161 +2,85 @@ package ManagementClasses;
 
 import DomainClasses.BorrowerDetails;
 import DataStorageClasses.*;
-import GUI.*;
 
+import java.sql.SQLException;
 import java.util.HashMap;
-import java.util.ArrayList;
 import java.time.LocalDate;
 
 public class BorrowerManagement {
     
-    private static HashMap<Integer, BorrowerDetails> borrowersContainer;
-    private static FileAccountRepository accountDeclarations;
-    private static IdGenerator idGeneratorDeclaration;
+    private static BorrowerDataManagement borrowerDataManagement;
     
     public BorrowerManagement() {
-        borrowersContainer = new HashMap<>();
-        accountDeclarations = new FileAccountRepository();
-        idGeneratorDeclaration = new IdGenerator();
         
-        borrowersContainer.putAll(accountDeclarations.loadBorrowers());
+        borrowerDataManagement = new BorrowerDataManagement();
     }
     
-    public String getBorrowerName_temp(int borrowerID) {
-        BorrowerDetails borrower = borrowersContainer.get(borrowerID);
+    public String getBorrowerName_temp(int borrowerID) throws SQLException {
+        
+        BorrowerDetails borrower = borrowerDataManagement.getBorrower(borrowerID);
         
         return borrower.getBorrowerName();
     }
-    public int getBorrowerAge_temp(int borrowerID) {
-        BorrowerDetails borrower = borrowersContainer.get(borrowerID);
+    
+    public LocalDate getBorrowerAge_temp(int borrowerID) throws SQLException {
         
-        return borrower.getBorrowerAge();
+        BorrowerDetails borrower = borrowerDataManagement.getBorrower(borrowerID);
+        
+        return borrower.getBorrowerBirthday();
     }
-    public char getBorrowerGender_temp(int borrowerID) {
-        BorrowerDetails borrower = borrowersContainer.get(borrowerID);
+    
+    public char getBorrowerGender_temp(int borrowerID) throws SQLException {
+        
+        BorrowerDetails borrower = borrowerDataManagement.getBorrower(borrowerID);
         
         return borrower.getBorrowerGender();
     }
-    public void saveBorrowerFile_temp() {
-        accountDeclarations.saveBorrowers(borrowersContainer);
-    }
-    public String getBorrowerStatus(int borrowerID) {
-        BorrowerDetails borrower = borrowersContainer.get(borrowerID);
+    
+    public String getBorrowerStatus(int borrowerID) throws SQLException {
+        
+        BorrowerDetails borrower = borrowerDataManagement.getBorrower(borrowerID);
         
         return borrower.getBorrowerStatus();
     }
     
     public int createBorrowerAccount( 
         String borrowerName_temp, 
-        int borrowerAge_temp, 
+        LocalDate borrowerBirthday_temp, 
         char borrowerGender_temp, 
         String borrowerAddress_temp, 
         String borrowerPhoneNo_temp,
-        String borrowerEmailAddress_temp) {
+        String borrowerEmailAddress_temp) throws SQLException {
         
-        int borrowerID_temp = idGeneratorDeclaration.newIdGeneratorBorrower();      
-        String borrowerStatus_temp = "Inactive";
-        LocalDate borrowerDateOfCreation_temp = LocalDate.now();
-        
-        BorrowerDetails newBorrower = new BorrowerDetails(
-            borrowerID_temp, 
-            borrowerName_temp, 
-            borrowerAge_temp, 
-            borrowerGender_temp, 
-            borrowerAddress_temp, 
-            borrowerPhoneNo_temp,
-            borrowerEmailAddress_temp,
-            borrowerStatus_temp,
-            borrowerDateOfCreation_temp);
-        
-        borrowersContainer.put(borrowerID_temp, newBorrower);
+        int borrowerID_temp = borrowerDataManagement.insertBorrower(
+                borrowerName_temp,
+                borrowerBirthday_temp, 
+                borrowerGender_temp, 
+                borrowerAddress_temp, 
+                borrowerPhoneNo_temp, 
+                borrowerEmailAddress_temp);
         
         return borrowerID_temp;
     }
     
-    public BorrowerDetails getBorrowerByID(int borrowerID_temp) {
-        if (borrowersContainer.containsKey(borrowerID_temp)) {
-            return borrowersContainer.get(borrowerID_temp);
-        }
-        else return null;
+    public BorrowerDetails getBorrowerByID(int borrowerID_temp) throws SQLException {
+        
+        return borrowerDataManagement.getBorrower(borrowerID_temp);
     }
     
-    public ArrayList<BorrowerDetails> getBorrowerByName(String borrowerName_temp) {
-        ArrayList<BorrowerDetails> listOfBorrowers = new ArrayList<>();
+    public void deleteBorrowerDetails(int borrowerID_temp) throws SQLException {
         
-        for (BorrowerDetails borrower : borrowersContainer.values()) {
-            String borrowerName = borrower.getBorrowerName();
-            
-            if (borrowerName.equalsIgnoreCase(borrowerName_temp)) {
-                listOfBorrowers.add(borrower);
-            }
-        }
-        
-        if (listOfBorrowers.isEmpty()) return null;
-        else return listOfBorrowers;
-    }
-    
-    public void updateBorrowerDetails(
-        int borrowerID_temp,    
-        String borrowerName_temp, 
-        int borrowerAge_temp, 
-        char borrowerGender_temp, 
-        String borrowerAddress_temp, 
-        String borrowerPhoneNo_temp,
-        String borrowerEmailAddress_temp) {
-    
-        if (!borrowersContainer.containsKey(borrowerID_temp)) {
-            // Notification Alert --- //
-        }
-        
-        BorrowerDetails borrower = borrowersContainer.get(borrowerID_temp);
-        
-        borrower.setBorrowerName(borrowerName_temp);
-        borrower.setBorrowerAge(borrowerAge_temp);
-        borrower.setBorrowerGender(borrowerGender_temp);
-        borrower.setBorrowerAddress(borrowerAddress_temp);
-        borrower.setBorrowerPhoneNo(borrowerPhoneNo_temp);
-        borrower.setBorrowerEmailAddress(borrowerEmailAddress_temp);
-    }
-    
-    public void deleteBorrowerDetails(int borrowerID_temp) {
-        if (!borrowersContainer.containsKey(borrowerID_temp)) {} {
-            // Notification Alert --- //
-        }
-        
-        BorrowerDetails borrower = borrowersContainer.get(borrowerID_temp);
-        borrower = null;
-        
-        borrowersContainer.remove(borrowerID_temp);
+        borrowerDataManagement.deleteBorrower(borrowerID_temp);
     }
 
-    public void changeBorrowerStatus(int borrowerID_temp, String newBorrowerStatus) {
-        if (!borrowersContainer.containsKey(borrowerID_temp)) {} {
-            // Notification Alert --- //
-        }
+    public void changeBorrowerStatus(int borrowerID_temp, String newBorrowerStatus) throws SQLException {
         
-        BorrowerDetails borrower = borrowersContainer.get(borrowerID_temp);
-        borrower.setBorrowerStatus(newBorrowerStatus);
+        borrowerDataManagement.updateBorrowerStatus(borrowerID_temp, newBorrowerStatus, "System");
     }
     
-    public HashMap<Integer, BorrowerDetails> getAllBorrowers() {
+    public HashMap<Integer, BorrowerDetails> getAllBorrowers() throws SQLException {
         
-        return borrowersContainer;
-    }
-    
-    public static ArrayList<String> getBorrowerID_Name() {
-    
-        ArrayList<String> borrowers = new ArrayList<>();
-        
-        for (BorrowerDetails borrower : borrowersContainer.values()) {
-        
-            String borrowerID = String.valueOf(borrower.getBorrowerID());
-            String borrowerName = borrower.getBorrowerName();
-            
-            borrowers.add(borrowerID + " - " + borrowerName);
-        }
-        
-        return borrowers;
+        return borrowerDataManagement.getBorrowersDatabase();
     }
     
 }
