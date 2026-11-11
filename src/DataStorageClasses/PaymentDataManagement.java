@@ -345,49 +345,46 @@ public class PaymentDataManagement {
             }
         }
     }
-    
-    public void updateLoanAccountFieldValue(String loanAccountField_temp, int loanAccountID_temp, String newloanAccountFieldValue_temp, String modifiedBy_temp) throws SQLException {
+
+    public void updatePaymentFieldValue(String paymentField_temp, int paymentID_temp, String newPaymentFieldValue_temp, String modifiedBy_temp) throws SQLException {
     
         if (!java.util.Set.of(
-                "loanAccountBorrowerID",
-                "loanAccountPrincipalAmount",
-                "loanAccountInterestType",
-                "loanAccountInterestRate",
-                "loanAccountNumberInYears",
-                "loanAccountStatus",
-                "loanAccountOutstandingBalance"
-        ).contains(loanAccountField_temp)) {
+                "paymentTitle",
+                "paymentLoanAccountID",
+                "paymentAmount",
+                "paymentMethod"
+        ).contains(paymentField_temp)) {
         
-            throw new IllegalArgumentException("Invalid loan account field.");
+            throw new IllegalArgumentException("Invalid payment field.");
         }
         
-        String sql_0 = "SELECT " + loanAccountField_temp +
+        String sql_0 = "SELECT " + paymentField_temp +
                        """
-                       FROM loanAccounts
-                       WHERE loanAccountID = ?
+                       FROM payments
+                       WHERE paymentID = ?
                        FOR UPDATE
                        """;
 
-        String sql_1 = "UPDATE loanAccounts SET " + loanAccountField_temp + 
+        String sql_1 = "UPDATE payments SET " + paymentField_temp + 
                        """
                            = ?,
-                           loanAccountLatestUpdate = CURRENT_TIMESTAMP
-                       WHERE loanAccountID = ?
+                           paymentLatestUpdate = CURRENT_TIMESTAMP
+                       WHERE paymentID = ?
                        """;
 
         String sql_2 = """
-                       INSERT INTO loanAccount_change_sets (
-                           LCSLoanAccountID,
-                           LCSModifiedBy
+                       INSERT INTO payment_change_sets (
+                           PCSPaymentID,
+                           PCSModifiedBy
                        ) VALUES (?, ?)
                        """;
 
         String sql_3 = """
-                       INSERT INTO loanAccount_audit_logs (
-                           LAL_LCSSetID,
-                           LALFieldChanged,
-                           LALOldValue,
-                           LALNewValue
+                       INSERT INTO payment_audit_logs (
+                           PAL_PCSSetID,
+                           PALFieldChanged,
+                           PALOldValue,
+                           PALNewValue
                        ) VALUES (?, ?, ?, ?)
                        """;
         
@@ -400,42 +397,62 @@ public class PaymentDataManagement {
                 String oldValue;
                 try (PreparedStatement pstmt = connection.prepareStatement(sql_0)) {
                 
-                    pstmt.setInt(1, loanAccountID_temp);
+                    pstmt.setInt(1, paymentID_temp);
                     
                     try (ResultSet result = pstmt.executeQuery()) {
                     
                         if (!result.next()) {
                         
-                            throw new SQLException("Loan account not found.");
+                            throw new SQLException("Payment not found.");
                         }
                         
-                        oldValue = result.getString(loanAccountField_temp);
+                        oldValue = result.getString(paymentField_temp);
                     }
                 }
                 
-                if (java.util.Objects.equals(oldValue, newloanAccountFieldValue_temp)) {
+                if (paymentField_temp.equalsIgnoreCase("loanAccountBorrowerID")) {
                 
-                    connection.rollback();
-                    return;
+                    if (Integer.parseInt(oldValue) == Integer.parseInt(newPaymentFieldValue_temp)) {
+                
+                        connection.rollback();
+                        return;
+                    }
+                } else if (paymentField_temp.equalsIgnoreCase("loanAccountInterestType") || paymentField_temp.equalsIgnoreCase("loanAccountStatus")) {
+                
+                    if (java.util.Objects.equals(oldValue, newPaymentFieldValue_temp)) {
+                
+                        connection.rollback();
+                        return;
+                    }
+                } else {
+                
+                    if (new BigDecimal(oldValue).compareTo(new BigDecimal(newPaymentFieldValue_temp)) == 0) {
+                
+                        connection.rollback();
+                        return;
+                    }
                 }
                 
                 try (PreparedStatement pstmt = connection.prepareStatement(sql_1)) {
                 
-                    pstmt.setInt(2, loanAccountID_temp);
-                    pstmt.setString(1, newloanAccountFieldValue_temp);
+                    pstmt.setInt(2, paymentID_temp);
+                    
+                    if (paymentField_temp.equalsIgnoreCase("loanAccountBorrowerID")) pstmt.setInt(1, Integer.parseInt(newPaymentFieldValue_temp));
+                    else if (paymentField_temp.equalsIgnoreCase("loanAccountInterestType") || paymentField_temp.equalsIgnoreCase("loanAccountStatus")) pstmt.setString(1, newPaymentFieldValue_temp);
+                    else pstmt.setBigDecimal(1, new BigDecimal(newPaymentFieldValue_temp));
                     
                     int rowsAffected = pstmt.executeUpdate();
                 
                     if (rowsAffected == 0) {
                     
-                        throw new SQLException("Failed to update " + loanAccountField_temp + " .");
+                        throw new SQLException("Failed to update " + paymentField_temp + ".");
                     }
                 }
                 
                 int generatedKey;
                 try (PreparedStatement pstmt = connection.prepareStatement(sql_2, Statement.RETURN_GENERATED_KEYS)) {
                 
-                    pstmt.setInt(1, loanAccountID_temp);
+                    pstmt.setInt(1, paymentID_temp);
                     pstmt.setString(2, (modifiedBy_temp == null || modifiedBy_temp.isBlank()) ? null : modifiedBy_temp);
                     pstmt.executeUpdate();
                     
@@ -453,9 +470,9 @@ public class PaymentDataManagement {
                 try (PreparedStatement pstmt = connection.prepareStatement(sql_3)) {
                 
                     pstmt.setInt(1, generatedKey);
-                    pstmt.setString(2, "loanAccount." + loanAccountField_temp);
+                    pstmt.setString(2, "payment." + paymentField_temp);
                     pstmt.setString(3, oldValue);
-                    pstmt.setString(4, newloanAccountFieldValue_temp);
+                    pstmt.setString(4, newPaymentFieldValue_temp);
                     pstmt.executeUpdate();
                 }
                 
