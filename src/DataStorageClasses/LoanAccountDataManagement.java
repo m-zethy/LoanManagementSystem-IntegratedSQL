@@ -144,30 +144,21 @@ public class LoanAccountDataManagement {
             BigDecimal loanAccountNumberInYears_temp
             ) throws SQLException {
         
+        String sql_0 = """
+                       INSERT INTO loanAccounts (
+                            loanAccountBorrowerID,
+                            loanAccountPrincipalAmount,
+                            loanAccountInterestType,
+                            loanAccountInterestRate,
+                            loanAccountNumberInYears
+                       ) VALUES (?, ?, ?, ?, ?)
+                       """;
+        
         try (Connection connection = DatabaseConnection.getConnection()) {
         
             connection.setAutoCommit(false);
             
             try {
-                
-                LoanCalculator calculator = new LoanCalculator();
-                
-                String sql_0 = """
-                               INSERT INTO loanAccounts (
-                                    loanAccountBorrowerID,
-                                    loanAccountPrincipalAmount,
-                                    loanAccountInterestType,
-                                    loanAccountInterestRate,
-                                    loanAccountNumberInYears
-                               ) VALUES (?, ?, ?, ?, ?)
-                               """;
-
-                String sql_1 = """
-                               INSERT INTO loanAccount_balance_changes (
-                                    LBCLoanAccountID,
-                                    LBCLoanAccountOutstandingBalance
-                               ) VALUES (?, ?)
-                               """;
                 
                 int generatedKey;
                 try (PreparedStatement pstmt = connection.prepareStatement(sql_0, Statement.RETURN_GENERATED_KEYS)) {
@@ -188,25 +179,6 @@ public class LoanAccountDataManagement {
                         
                         generatedKey = generatedKeys.getInt(1);
                     }
-                }
-                
-                BigDecimal outstandingBalance;
-                if (loanAccountInterestType_temp.toLowerCase().contains("simple")) {
-                
-                    outstandingBalance = calculator.calculateSimpleInterestFV(loanAccountPrincipalAmount_temp, loanAccountInterestRate_temp, loanAccountNumberInYears_temp);
-                } else if (loanAccountInterestType_temp.toLowerCase().contains("compound")) {
-                
-                    outstandingBalance = calculator.calculateCompoundInterestFV(loanAccountPrincipalAmount_temp, loanAccountInterestRate_temp, loanAccountNumberInYears_temp);
-                } else {
-                
-                    throw new SQLException("Interest type is not applicable.");
-                }
-                
-                try (PreparedStatement pstmt = connection.prepareStatement(sql_1)) {                
-                    
-                    pstmt.setInt(1, generatedKey);
-                    pstmt.setBigDecimal(2, outstandingBalance);
-                    pstmt.executeUpdate();
                 }
                 
                 connection.commit();
@@ -255,8 +227,7 @@ public class LoanAccountDataManagement {
                 "loanAccountInterestType",
                 "loanAccountInterestRate",
                 "loanAccountNumberInYears",
-                "loanAccountStatus",
-                "loanAccountOutstandingBalance"
+                "loanAccountStatus"
         ).contains(loanAccountField_temp)) {
         
             throw new IllegalArgumentException("Invalid loan account field.");
