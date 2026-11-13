@@ -1,21 +1,31 @@
-
 package GUI;
 
-import ManagementClasses.*;
 
+// IMPORT JAVA LIBRARY ======================================================= //
 import java.awt.*;
+import java.sql.SQLException;
+import java.text.ParseException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+
+
+// IMPORT JAVA LIBRARY (SWING) =============================================== //
 import javax.swing.*;
+import javax.swing.text.MaskFormatter;
 
+
+// MAIN CLASS ================================================================ //
 public class AddBorrowerPanel_New extends JPanel {
-
+    
+    // MAIN VARIABLES ======================================================== //
     private BorrowerAccountPanel_New borrowerAccountPanel;
-
-    // Main Sections
+    private DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    private MaskFormatter formatter;
+    
     private JPanel headerPanel;
     private JPanel borrowerDetailsPanel;
     private JPanel footerPanel;
 
-    // Subsections
     private JPanel borrowerName;
     private JPanel borrowerAge;
     private JPanel borrowerGender;
@@ -23,11 +33,9 @@ public class AddBorrowerPanel_New extends JPanel {
     private JPanel borrowerPhoneNo;
     private JPanel borrowerEmailAddress;
 
-    // Title labels
     private JLabel title;
     private JLabel description;
 
-    // Labels
     private JLabel name;
     private JLabel age;
     private JLabel gender;
@@ -35,29 +43,26 @@ public class AddBorrowerPanel_New extends JPanel {
     private JLabel phoneNo;
     private JLabel emailAddress;
 
-    // Input components
     private JTextField txtName;
-    private JTextField txtAge;
+    private JFormattedTextField txtBirthday;
     private JRadioButton radBtnMale;
     private JRadioButton radBtnFemale;
     private JTextArea txtAddress;
-    private JTextField txtPhoneNo;
+    private JFormattedTextField txtPhoneNo;
     private JTextField txtEmailAddress;
 
-    // Radio Button Group
     private ButtonGroup radioGroup;
 
-    // Buttons
     private JButton createAccount;
     private JButton cancelCreation;
-
-    public AddBorrowerPanel_New(
-        BorrowerAccountPanel_New borrowerAccountPanel) {
+    
+    
+    // CONSTRUCTOR =========================================================== //
+    public AddBorrowerPanel_New(BorrowerAccountPanel_New borrowerAccountPanel) {
 
         if (borrowerAccountPanel == null) {
-            throw new IllegalArgumentException(
-                "Borrower account panel cannot be null."
-            );
+            
+            throw new IllegalArgumentException("Borrower account panel cannot be null.");
         }
 
         this.borrowerAccountPanel = borrowerAccountPanel;
@@ -75,7 +80,9 @@ public class AddBorrowerPanel_New extends JPanel {
         add(borrowerDetailsPanel, BorderLayout.CENTER);
         add(footerPanel, BorderLayout.SOUTH);
     }
-
+    
+    
+    // INITIALIZATIONS ======================================================= //
     private void initializeComponents() {
 
         headerPanel = new JPanel();
@@ -83,20 +90,29 @@ public class AddBorrowerPanel_New extends JPanel {
         footerPanel = new JPanel();
 
         name = new JLabel("Full Name:");
-        age = new JLabel("Age:");
+        age = new JLabel("Date Of Birth:");
         gender = new JLabel("Gender:");
         address = new JLabel("Home Address:");
         phoneNo = new JLabel("Phone Number:");
         emailAddress = new JLabel("Email Address:");
-
+        
+        try {
+        
+            txtBirthday = createMaskedField("####-##-##");
+            txtPhoneNo = createMaskedField("+## (###) ### ####");
+        } catch (ParseException e) {
+        
+            e.printStackTrace();
+        }
+        
         txtName = new JTextField(25);
-        txtAge = new JTextField(15);
         txtAddress = new JTextArea(3, 25);
-        txtPhoneNo = new JTextField(15);
         txtEmailAddress = new JTextField(25);
 
         radBtnMale = new JRadioButton("Male");
+        radBtnMale.setActionCommand("M");
         radBtnFemale = new JRadioButton("Female");
+        radBtnFemale.setActionCommand("F");
 
         radioGroup = new ButtonGroup();
         radioGroup.add(radBtnMale);
@@ -108,13 +124,11 @@ public class AddBorrowerPanel_New extends JPanel {
         title = new JLabel("New Borrower Account");
         title.setFont(new Font("Arial", Font.BOLD, 20));
 
-        description = new JLabel(
-            "Fill in the borrower's details."
-        );
+        description = new JLabel("Fill in the borrower's details.");
         description.setFont(new Font("Arial", Font.ITALIC, 15));
 
         borrowerName = createInputRow(name, txtName);
-        borrowerAge = createInputRow(age, txtAge);
+        borrowerAge = createInputRow(age, txtBirthday);
 
         borrowerAddress = createInputRow(
             address, new JScrollPane(txtAddress)
@@ -133,25 +147,6 @@ public class AddBorrowerPanel_New extends JPanel {
         borrowerGender.add(gender);
         borrowerGender.add(radBtnMale);
         borrowerGender.add(radBtnFemale);
-    }
-
-    private JPanel createInputRow(
-        JLabel label, JComponent input) {
-
-        JPanel panel = new JPanel(new BorderLayout(15, 5));
-
-        label.setPreferredSize(new Dimension(120, 30));
-
-        panel.add(label, BorderLayout.WEST);
-        panel.add(input, BorderLayout.CENTER);
-
-        panel.setMaximumSize(
-            new Dimension(Integer.MAX_VALUE, 55)
-        );
-
-        panel.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-        return panel;
     }
 
     private void initializeHeader() {
@@ -215,113 +210,33 @@ public class AddBorrowerPanel_New extends JPanel {
         cancelCreation.addActionListener(e -> closeDialog());
     }
 
-    // Validates input and creates the borrower account
+    
+    // CREATE & CLOSE METHODS ================================================ //
     private void createBorrower() {
 
         try {
-
+            
+            txtBirthday.commitEdit();
+            txtPhoneNo.commitEdit();
+            
             String name = txtName.getText().trim();
-            String age = txtAge.getText().trim();
+            LocalDate birthday = LocalDate.parse(txtBirthday.getText().trim(), dateFormatter);
+            
+            char gender = '\0';
+            ButtonModel selected = radioGroup.getSelection();
+            if (selected != null) {
+            
+                gender = selected.getActionCommand().charAt(0);
+            }
+            
             String address = txtAddress.getText().trim();
             String phoneNo = txtPhoneNo.getText().trim();
             String emailAddress = txtEmailAddress.getText().trim();
 
-            // Check required fields
-            if (name.isEmpty()) {
-                throw new IllegalArgumentException(
-                    "Please enter the borrower's full name."
-                );
-            }
-
-            if (age.isEmpty()) {
-                throw new IllegalArgumentException(
-                    "Please enter the borrower's age."
-                );
-            }
-
-            if (!radBtnMale.isSelected() &&
-                !radBtnFemale.isSelected()) {
-
-                throw new IllegalArgumentException(
-                    "Please select the borrower's gender."
-                );
-            }
-
-            if (address.isEmpty()) {
-                throw new IllegalArgumentException(
-                    "Please enter the borrower's home address."
-                );
-            }
-
-            if (phoneNo.isEmpty()) {
-                throw new IllegalArgumentException(
-                    "Please enter the borrower's phone number."
-                );
-            }
-
-            if (emailAddress.isEmpty()) {
-                throw new IllegalArgumentException(
-                    "Please enter the borrower's email address."
-                );
-            }
-
-            // Validate age format
-            int newAge;
-
-            try {
-                newAge = Integer.parseInt(age);
-            } catch (NumberFormatException ex) {
-                throw new IllegalArgumentException(
-                    "Age must be a valid whole number."
-                );
-            }
-
-            // Validate age range
-            if (newAge < 18 || newAge > 120) {
-                throw new IllegalArgumentException(
-                    "Borrower must be between 18 and 120 years old."
-                );
-            }
-
-            // Determine gender
-            char gender;
-
-            if (radBtnMale.isSelected()) {
-                gender = 'M';
-            } else {
-                gender = 'F';
-            }
-
-            // Validate phone number
-            if (!phoneNo.matches("[0-9+()\\-\\s]+")) {
-                throw new IllegalArgumentException(
-                    "Phone number contains invalid characters."
-                );
-            }
-
-            String digitsOnly = phoneNo.replaceAll("\\D", "");
-
-            if (digitsOnly.length() < 7 ||
-                digitsOnly.length() > 15) {
-
-                throw new IllegalArgumentException(
-                    "Phone number must contain 7 to 15 digits."
-                );
-            }
-
-            // Validate email
-            if (!emailAddress.matches(
-                "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
-            )) {
-                throw new IllegalArgumentException(
-                    "Please enter a valid email address."
-                );
-            }
-
             // Create account
             borrowerAccountPanel.createAccount_temp(
                 name,
-                newAge,
+                birthday,
                 gender,
                 address,
                 phoneNo,
@@ -335,22 +250,40 @@ public class AddBorrowerPanel_New extends JPanel {
             JOptionPane.showMessageDialog(
                 this,
                 ex.getMessage(),
-                "Invalid Borrower Information",
+                "Illegal Argument Exception Error",
                 JOptionPane.WARNING_MESSAGE
             );
 
+        } catch (ParseException ex) {
+
+            JOptionPane.showMessageDialog(
+                this,
+                "An error occurred while creating the borrower account:\n"
+                    + ex.getMessage(),
+                "Parse Exception Error",
+                JOptionPane.ERROR_MESSAGE
+            );
+        } catch (SQLException ex) {
+
+            JOptionPane.showMessageDialog(
+                this,
+                "An error occurred while creating the borrower account:\n"
+                    + ex.getMessage(),
+                "SQL Exception Error",
+                JOptionPane.ERROR_MESSAGE
+            );
         } catch (Exception ex) {
 
             JOptionPane.showMessageDialog(
                 this,
                 "An error occurred while creating the borrower account:\n"
                     + ex.getMessage(),
-                "Account Creation Error",
+                "General Exception Error",
                 JOptionPane.ERROR_MESSAGE
             );
         }
     }
-
+    
     private void closeDialog() {
 
         Window window = SwingUtilities.getWindowAncestor(this);
@@ -359,4 +292,36 @@ public class AddBorrowerPanel_New extends JPanel {
             window.dispose();
         }
     }
+    
+    
+    // HELPER METHODS ======================================================== //
+    public JFormattedTextField createMaskedField(String mask) throws ParseException {
+
+        MaskFormatter formatter = new MaskFormatter(mask);
+
+        formatter.setPlaceholderCharacter('_');
+        formatter.setAllowsInvalid(false);
+
+        return new JFormattedTextField(formatter);
+    }
+    
+    private JPanel createInputRow(
+        JLabel label, JComponent input) {
+
+        JPanel panel = new JPanel(new BorderLayout(15, 5));
+
+        label.setPreferredSize(new Dimension(120, 30));
+
+        panel.add(label, BorderLayout.WEST);
+        panel.add(input, BorderLayout.CENTER);
+
+        panel.setMaximumSize(
+            new Dimension(Integer.MAX_VALUE, 55)
+        );
+
+        panel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        return panel;
+    }
+    
 }

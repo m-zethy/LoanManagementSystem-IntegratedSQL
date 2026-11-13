@@ -1,5 +1,7 @@
 package GUI;
 
+
+// IMPORT JAVA LIBRARY ======================================================= //
 import java.awt.*;
 import java.awt.event.*;
 import javax.swing.*;
@@ -7,7 +9,7 @@ import javax.swing.*;
 public class BorrowerCard extends JPanel {
 
     // Borrower information
-    private String borrowerID;
+    private int borrowerID;
     private String fullName;
     private String contactNumber;
     private String emailAddress;
@@ -34,7 +36,7 @@ public class BorrowerCard extends JPanel {
 
     // Constructor 
     public BorrowerCard(
-        String borrowerID,
+        int borrowerID,
         String fullName,
         String contactNumber,
         String emailAddress,
@@ -43,22 +45,12 @@ public class BorrowerCard extends JPanel {
         int loanCount
     ) {
 
-        validateBorrowerInformation(
-            borrowerID,
-            fullName,
-            contactNumber,
-            emailAddress,
-            address,
-            status,
-            loanCount
-        );
-
-        this.borrowerID = borrowerID.trim();
-        this.fullName = fullName.trim();
-        this.contactNumber = contactNumber.trim();
-        this.emailAddress = emailAddress.trim();
-        this.address = address.trim();
-        this.status = status.trim();
+        this.borrowerID = borrowerID;
+        this.fullName = fullName;
+        this.contactNumber = contactNumber;
+        this.emailAddress = emailAddress;
+        this.address = address;
+        this.status = status;
         this.loanCount = loanCount;
 
         setLayout(new BorderLayout(10, 10));
@@ -71,7 +63,7 @@ public class BorrowerCard extends JPanel {
         );
 
         setMaximumSize(
-            new Dimension(Integer.MAX_VALUE, 110)
+            new Dimension(Integer.MAX_VALUE, 150)
         );
 
         initializeComponents();
@@ -87,108 +79,6 @@ public class BorrowerCard extends JPanel {
 
         // Make the card selectable
         addSelectionListener(this);
-    }
-
-    // Validates borrower information before constructing the card
-    private void validateBorrowerInformation(
-        String borrowerID,
-        String fullName,
-        String contactNumber,
-        String emailAddress,
-        String address,
-        String status,
-        int loanCount
-    ) {
-
-        if (borrowerID == null ||
-            borrowerID.trim().isEmpty()) {
-
-            throw new IllegalArgumentException(
-                "Borrower ID cannot be empty."
-            );
-        }
-
-        try {
-
-            if (Integer.parseInt(borrowerID.trim()) <= 0) {
-                throw new IllegalArgumentException(
-                    "Borrower ID must be greater than zero."
-                );
-            }
-
-        } catch (NumberFormatException ex) {
-
-            throw new IllegalArgumentException(
-                "Borrower ID must be a valid whole number."
-            );
-        }
-
-        if (fullName == null || fullName.trim().isEmpty()) {
-            throw new IllegalArgumentException(
-                "Borrower name cannot be empty."
-            );
-        }
-
-        if (contactNumber == null ||
-            contactNumber.trim().isEmpty()) {
-
-            throw new IllegalArgumentException(
-                "Contact number cannot be empty."
-            );
-        }
-
-        if (!contactNumber.trim().matches(
-            "[0-9+()\\-\\s]+"
-        )) {
-            throw new IllegalArgumentException(
-                "Contact number contains invalid characters."
-            );
-        }
-
-        String digitsOnly =
-            contactNumber.trim().replaceAll("\\D", "");
-
-        if (digitsOnly.length() < 7 ||
-            digitsOnly.length() > 15) {
-
-            throw new IllegalArgumentException(
-                "Contact number must contain 7 to 15 digits."
-            );
-        }
-
-        if (emailAddress == null ||
-            emailAddress.trim().isEmpty()) {
-
-            throw new IllegalArgumentException(
-                "Email address cannot be empty."
-            );
-        }
-
-        if (!emailAddress.trim().matches(
-            "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
-        )) {
-            throw new IllegalArgumentException(
-                "Invalid email address."
-            );
-        }
-
-        if (address == null || address.trim().isEmpty()) {
-            throw new IllegalArgumentException(
-                "Borrower address cannot be empty."
-            );
-        }
-
-        if (status == null || status.trim().isEmpty()) {
-            throw new IllegalArgumentException(
-                "Borrower status cannot be empty."
-            );
-        }
-
-        if (loanCount < 0) {
-            throw new IllegalArgumentException(
-                "Loan count cannot be negative."
-            );
-        }
     }
 
     private void initializeComponents() {
@@ -321,7 +211,7 @@ public class BorrowerCard extends JPanel {
         repaint();
     }
     
-    public String getBorrowerCardID() {
+    public int getBorrowerCardID() {
         return borrowerID;
     }
     

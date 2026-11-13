@@ -4,17 +4,19 @@ import ManagementClasses.*;
 
 import java.awt.*;
 import java.awt.event.*;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import javax.swing.*;
 
 public class LoanAccountCard extends JPanel {
 
     // Loan account information
-    private String loanAccountID;
-    private double principalAmount;
-    private String date;
+    private int loanAccountID;
+    private BigDecimal principalAmount;
+    private LocalDateTime date;
     private int borrowerID;
     private String status;
-    private double futureValue;
+    private BigDecimal futureValue;
 
     // Card sections
     private JPanel informationPanel;
@@ -35,12 +37,12 @@ public class LoanAccountCard extends JPanel {
     private Runnable selectionAction;
 
     public LoanAccountCard(
-        String loanAccountID,
-        double principalAmount,
-        String date,
+        int loanAccountID,
+        BigDecimal principalAmount,
+        LocalDateTime date,
         int borrowerID,
         String status,
-        double futureValue
+        BigDecimal futureValue
     ) {
 
         this.loanAccountID = loanAccountID;
@@ -139,7 +141,7 @@ public class LoanAccountCard extends JPanel {
     
         expandButton.addActionListener(e -> {
             
-            ExpandLoanAccount_New expandedPanel = new ExpandLoanAccount_New(new PaymentsManagement(new LoanAccountManagement()), new LoanAccountManagement(), this);
+            ExpandLoanAccount_New expandedPanel = new ExpandLoanAccount_New(new PaymentsManagement(), new LoanAccountManagement(), this);
             
             MainFrame_New.getTabbedPane().addTab("L" + this.getLoanAccountCardID(), expandedPanel);
             MainFrame_New.getTabbedPane().setSelectedComponent(expandedPanel);
@@ -218,7 +220,7 @@ public class LoanAccountCard extends JPanel {
         repaint();
     }
     
-    public String getLoanAccountCardID() {
+    public int getLoanAccountCardID() {
         return loanAccountID;
     }
     

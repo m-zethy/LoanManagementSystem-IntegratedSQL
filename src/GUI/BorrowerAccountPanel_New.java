@@ -1,41 +1,47 @@
-
 package GUI;
 
+
+// IMPORT PACKAGES =========================================================== //
 import ManagementClasses.*;
 import DomainClasses.*;
 
+
+// IMPORT JAVA LIBRARY ======================================================= //
 import java.awt.*;
 import javax.swing.*;
 import javax.swing.event.*;
 import java.util.HashMap;
 import java.util.ArrayList;
+import java.time.LocalDate;
+import java.sql.SQLException;
 
+
+// MAIN CLASS ================================================================ //
 public class BorrowerAccountPanel_New extends JPanel {
     
+    // MAIN VARIABLES ======================================================== //
     private ArrayList<BorrowerCard> allBorrowerCards;
     
-    // Main sections
     private JPanel headerPanel;
     private JPanel titlePanel;
     private JPanel searchPanel;
     private JPanel borrowerListPanel;
     private JPanel footerPanel;
 
-    // Header components
     private JLabel titleLabel;
     private JTextField searchField;
 
-    // Borrower list components
     private JScrollPane scrollPane;
 
-    // Account count
     private JLabel accountCountLabel;
     private JButton addAccountButton;
 
     public BorrowerManagement borrowerManagement;
     private BorrowerCard selectedBorrowerCard;
-
-    public BorrowerAccountPanel_New() {
+    
+    
+    // CONSTRUCTOR =========================================================== //
+    public BorrowerAccountPanel_New() throws SQLException {
 
         borrowerManagement = new BorrowerManagement();
         allBorrowerCards = new ArrayList<>();
@@ -55,6 +61,8 @@ public class BorrowerAccountPanel_New extends JPanel {
         add(footerPanel, BorderLayout.SOUTH);
     }
 
+    
+    // INITIALIZATIONS ======================================================= //
     private void initializeComponents() {
 
         headerPanel = new JPanel(new BorderLayout(10, 10));
@@ -121,26 +129,16 @@ public class BorrowerAccountPanel_New extends JPanel {
         footerPanel.add(addAccountButton, BorderLayout.EAST);
     }
 
-    private void initializeExistingBorrowers() {
+    private void initializeExistingBorrowers() throws SQLException {
 
-        HashMap<Integer, BorrowerDetails> allBorrowers =
-            borrowerManagement.getAllBorrowers();
-
-        if (allBorrowers == null) {
-            return;
-        }
+        HashMap<Integer, BorrowerDetails> allBorrowers = borrowerManagement.getAllBorrowers();
 
         for (BorrowerDetails borrower : allBorrowers.values()) {
 
-            if (borrower == null) {
-                continue;
-            }
-
-            String borrowerID =
-                String.valueOf(borrower.getBorrowerID());
+            if (borrower == null) continue;
 
             addBorrowerCard(
-                borrowerID,
+                borrower.getBorrowerID(),
                 borrower.getBorrowerName(),
                 borrower.getBorrowerPhoneNo(),
                 borrower.getBorrowerEmailAddress(),
@@ -190,26 +188,22 @@ public class BorrowerAccountPanel_New extends JPanel {
     
     private void searchBorrower() {
 
-        String searchText = searchField.getText()
-            .trim()
-            .toLowerCase();
+        String searchText = searchField.getText().trim().toLowerCase();
 
         borrowerListPanel.removeAll();
 
         if (searchText.isBlank()) {
 
-            // Display all borrower cards
             for (BorrowerCard card : allBorrowerCards) {
+                
                 borrowerListPanel.add(card);
                 borrowerListPanel.add(Box.createVerticalStrut(10));
             }
-
         } else {
 
-            // Display only matching borrower cards
             for (BorrowerCard card : allBorrowerCards) {
 
-                if (card.getBorrowerCardID().trim().toLowerCase().contains(searchText) ||
+                if (String.valueOf(card.getBorrowerCardID()).trim().toLowerCase().contains(searchText) ||
                     card.getBorrowerCardName().trim().toLowerCase().contains(searchText)) {
 
                     borrowerListPanel.add(card);
@@ -222,123 +216,28 @@ public class BorrowerAccountPanel_New extends JPanel {
         borrowerListPanel.repaint();
     }
     
+    
+    // CREATE METHODS ======================================================== //
     public void createAccount_temp(
         String borrowerName_temp,
-        int borrowerAge_temp,
+        LocalDate borrowerAge_temp,
         char borrowerGender_temp,
         String borrowerAddress_temp,
         String borrowerPhoneNo_temp,
-        String borrowerEmailAddress_temp) {
+        String borrowerEmailAddress_temp
+    ) throws SQLException, IllegalArgumentException {
 
-        // Validate management object
-        if (borrowerManagement == null) {
-            throw new IllegalStateException(
-                "Borrower management is not initialized."
-            );
-        }
-
-        // Validate borrower name
-        if (borrowerName_temp == null ||
-            borrowerName_temp.trim().isEmpty()) {
-
-            throw new IllegalArgumentException(
-                "Borrower name cannot be empty."
-            );
-        }
-
-        // Validate age
-        if (borrowerAge_temp < 18 || borrowerAge_temp > 120) {
-            throw new IllegalArgumentException(
-                "Borrower must be between 18 and 120 years old."
-            );
-        }
-
-        // Validate gender
-        if (borrowerGender_temp != 'M' &&
-            borrowerGender_temp != 'm' &&
-            borrowerGender_temp != 'F' &&
-            borrowerGender_temp != 'f') {
-
-            throw new IllegalArgumentException(
-                "Invalid borrower gender."
-            );
-        }
-
-        // Validate address
-        if (borrowerAddress_temp == null ||
-            borrowerAddress_temp.trim().isEmpty()) {
-
-            throw new IllegalArgumentException(
-                "Borrower address cannot be empty."
-            );
-        }
-
-        // Validate phone number
-        if (borrowerPhoneNo_temp == null ||
-            borrowerPhoneNo_temp.trim().isEmpty()) {
-
-            throw new IllegalArgumentException(
-                "Borrower phone number cannot be empty."
-            );
-        }
-
-        if (!borrowerPhoneNo_temp.trim().matches(
-            "[0-9+()\\-\\s]+"
-        )) {
-            throw new IllegalArgumentException(
-                "Phone number contains invalid characters."
-            );
-        }
-
-        String digitsOnly =
-            borrowerPhoneNo_temp.trim().replaceAll("\\D", "");
-
-        if (digitsOnly.length() < 7 || digitsOnly.length() > 15) {
-            throw new IllegalArgumentException(
-                "Phone number must contain 7 to 15 digits."
-            );
-        }
-
-        // Validate email
-        if (borrowerEmailAddress_temp == null ||
-            borrowerEmailAddress_temp.trim().isEmpty()) {
-
-            throw new IllegalArgumentException(
-                "Borrower email address cannot be empty."
-            );
-        }
-
-        if (!borrowerEmailAddress_temp.trim().matches(
-            "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
-        )) {
-            throw new IllegalArgumentException(
-                "Please enter a valid email address."
-            );
-        }
-
-        // Create borrower account
         int borrowerID_temp = borrowerManagement.createBorrowerAccount(
-            borrowerName_temp.trim(),
+            borrowerName_temp,
             borrowerAge_temp,
-            Character.toUpperCase(borrowerGender_temp),
-            borrowerAddress_temp.trim(),
-            borrowerPhoneNo_temp.trim(),
-            borrowerEmailAddress_temp.trim()
+            borrowerGender_temp,
+            borrowerAddress_temp,
+            borrowerPhoneNo_temp,
+            borrowerEmailAddress_temp
         );
 
-        // Validate generated ID
-        if (borrowerID_temp <= 0) {
-            throw new IllegalStateException(
-                "A valid borrower ID was not generated."
-            );
-        }
-
-        // Save borrower data
-        borrowerManagement.saveBorrowerFile_temp();
-
-        // Add borrower card after successful creation and saving
         addBorrowerCard(
-            String.valueOf(borrowerID_temp),
+            borrowerID_temp,
             borrowerName_temp.trim(),
             borrowerPhoneNo_temp.trim(),
             borrowerEmailAddress_temp.trim(),
@@ -348,63 +247,14 @@ public class BorrowerAccountPanel_New extends JPanel {
         );
     }
 
-    // Adds a borrower card to the list
-    public void addBorrowerCard(
-        String borrowerID,
+    private void addBorrowerCard(
+        int borrowerID,
         String fullName,
         String contactNumber,
         String emailAddress,
         String address,
         String status,
         int loanCount) {
-
-        if (borrowerID == null ||
-            borrowerID.trim().isEmpty()) {
-
-            throw new IllegalArgumentException(
-                "Borrower ID cannot be empty."
-            );
-        }
-
-        if (fullName == null || fullName.trim().isEmpty()) {
-            throw new IllegalArgumentException(
-                "Borrower name cannot be empty."
-            );
-        }
-
-        if (contactNumber == null ||
-            contactNumber.trim().isEmpty()) {
-
-            throw new IllegalArgumentException(
-                "Contact number cannot be empty."
-            );
-        }
-
-        if (emailAddress == null ||
-            emailAddress.trim().isEmpty()) {
-
-            throw new IllegalArgumentException(
-                "Email address cannot be empty."
-            );
-        }
-
-        if (address == null || address.trim().isEmpty()) {
-            throw new IllegalArgumentException(
-                "Address cannot be empty."
-            );
-        }
-
-        if (status == null || status.trim().isEmpty()) {
-            throw new IllegalArgumentException(
-                "Borrower status cannot be empty."
-            );
-        }
-
-        if (loanCount < 0) {
-            throw new IllegalArgumentException(
-                "Loan count cannot be negative."
-            );
-        }
 
         BorrowerCard borrowerCard = new BorrowerCard(
             borrowerID,
@@ -431,7 +281,8 @@ public class BorrowerAccountPanel_New extends JPanel {
         allBorrowerCards.add(borrowerCard);
     }
 
-    // Updates the total number of borrower cards
+
+    // UPDATE METHODS ======================================================== //
     private void updateAccountCount() {
 
         int totalBorrowers = 0;
@@ -447,7 +298,9 @@ public class BorrowerAccountPanel_New extends JPanel {
             "Total Borrowers: " + totalBorrowers
         );
     }
-
+    
+    
+    // HELPER METHODS ======================================================== //
     public void selectBorrowerCard(BorrowerCard card) {
 
         if (card == null) {

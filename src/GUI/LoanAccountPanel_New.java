@@ -5,9 +5,11 @@ import ManagementClasses.*;
 import DomainClasses.*;
 
 import java.awt.*;
+import java.math.BigDecimal;
+import java.sql.SQLException;
 import javax.swing.*;
 import javax.swing.event.*;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.ArrayList;
 
@@ -121,20 +123,18 @@ public class LoanAccountPanel_New extends JPanel {
         footerPanel.add(addAccountButton, BorderLayout.EAST);
     }
 
-    private void initializeExistingLoanAccounts() {
+    private void initializeExistingLoanAccounts() throws SQLException {
 
-        HashMap<Integer, LoanAccountDetails> allLoanAccount =
-            loanAccountManagement.getAllLoanAccounts();
+        HashMap<Integer, LoanAccountDetails> allLoanAccount = loanAccountManagement.getAllLoanAccounts();
 
         for (LoanAccountDetails loanAccount : allLoanAccount.values()) {
-
-            String loanAccountID =
-                String.valueOf(loanAccount.getLoanAccountID());
+            
+            if (loanAccount == null) continue;
 
             addLoanAccountCard(
-                loanAccountID,
+                loanAccount.getLoanAccountID(),
                 loanAccount.getLoanAccountPrincipalAmount(),
-                loanAccount.getLoanAccountDateOfStart().toString(),
+                loanAccount.getLoanAccountDateOfcreation(),
                 String.valueOf(loanAccount.getLoanAccountBorrowerID()),
                 loanAccount.getLoanAccountLoanStatus(),
                 loanAccount.getLoanAccountFutureValue()
@@ -221,7 +221,7 @@ public class LoanAccountPanel_New extends JPanel {
         double loanAccountInterestRate_temp,
         double loanAccountTimeNumber_temp,
         String loanAccountTimeType_temp,
-        LocalDate loanAccountDateOfStart_temp,
+        LocalDateTime loanAccountDateOfStart_temp,
         String loanAccountLoanStatus_temp
     ) {
 
@@ -259,19 +259,19 @@ public class LoanAccountPanel_New extends JPanel {
 
     // Adds a loan account card to the list
     public void addLoanAccountCard(
-        String loanAccountID,
-        double principalAmount,
-        String date,
-        String borrowerID,
+        int loanAccountID,
+        BigDecimal principalAmount,
+        LocalDateTime date,
+        int borrowerID,
         String status,
-        double futureValue
+        BigDecimal futureValue
     ) {
 
         LoanAccountCard loanAccountCard = new LoanAccountCard(
             loanAccountID,
             principalAmount,
             date,
-            Integer.parseInt(borrowerID),
+            borrowerID,
             status,
             futureValue
         );

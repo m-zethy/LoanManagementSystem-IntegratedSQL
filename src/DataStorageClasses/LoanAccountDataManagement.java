@@ -1,6 +1,5 @@
 package DataStorageClasses;
 
-import Database.*;
 import DomainClasses.LoanAccountDetails;
 
 import Database.DatabaseConnection;
@@ -141,7 +140,8 @@ public class LoanAccountDataManagement {
             BigDecimal loanAccountPrincipalAmount_temp,
             String loanAccountInterestType_temp,
             BigDecimal loanAccountInterestRate_temp,
-            BigDecimal loanAccountNumberInYears_temp
+            BigDecimal loanAccountNumberInYears_temp,
+            BigDecimal loanAccountOutstandingBalance_temp
     ) throws SQLException {
         
         String sql_0 = """
@@ -150,8 +150,9 @@ public class LoanAccountDataManagement {
                             loanAccountPrincipalAmount,
                             loanAccountInterestType,
                             loanAccountInterestRate,
-                            loanAccountNumberInYears
-                       ) VALUES (?, ?, ?, ?, ?)
+                            loanAccountNumberInYears,
+                            loanAccountOutstandingBalance
+                       ) VALUES (?, ?, ?, ?, ?, ?)
                        """;
         
         try (Connection connection = DatabaseConnection.getConnection()) {
@@ -168,6 +169,7 @@ public class LoanAccountDataManagement {
                     pstmt.setString(3, loanAccountInterestType_temp);
                     pstmt.setBigDecimal(4, loanAccountInterestRate_temp);
                     pstmt.setBigDecimal(5, loanAccountNumberInYears_temp);
+                    pstmt.setBigDecimal(6, loanAccountOutstandingBalance_temp);
                     pstmt.executeUpdate();
                     
                     try (ResultSet generatedKeys = pstmt.getGeneratedKeys()) {

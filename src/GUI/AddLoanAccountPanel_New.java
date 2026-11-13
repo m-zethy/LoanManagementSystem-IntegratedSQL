@@ -49,7 +49,7 @@ public class AddLoanAccountPanel_New extends JPanel {
     private JTextField txtInterestRate;
     private JTextField txtTime;
     private JComboBox<String> cboTimeUnit;
-    private JTextField txtDate;
+    private JFormattedTextField txtDate;
     private JComboBox<String> cboLoanStatus;
 
     // Buttons
@@ -119,8 +119,7 @@ public class AddLoanAccountPanel_New extends JPanel {
         );
 
         // Date
-        txtDate = new JTextField(25);
-        txtDate.setText(LocalDate.now().format(formatter));
+        txtDate = new JFormattedTextField(formatter);
 
         // Loan Status
         cboLoanStatus = new JComboBox<>(

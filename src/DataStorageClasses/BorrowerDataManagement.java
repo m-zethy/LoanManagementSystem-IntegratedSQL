@@ -1,9 +1,12 @@
 package DataStorageClasses;
 
-import Database.*;
-import DomainClasses.BorrowerDetails;
 
+// IMPORT PACKAGES =========================================================== //
+import DomainClasses.BorrowerDetails;
 import Database.DatabaseConnection;
+
+
+// IMPORT JAVA LIBRARY (SQL) ================================================= //
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -11,19 +14,26 @@ import java.sql.Statement;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 
+
+// IMPORT JAVA LIBRARY ======================================================= //
 import java.util.HashMap;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+
+// MAIN CLASS ================================================================ //
 public class BorrowerDataManagement {
     
-    HashMap<Integer, BorrowerDetails> borrowerContainer;
-    BorrowerDetails borrower;
+    // MAIN VARIABLES ======================================================== //
+    private HashMap<Integer, BorrowerDetails> borrowerContainer;
+    private BorrowerDetails borrower;
     
-    // Constructor ----- //
+    
+    // CONSTRUCTOR =========================================================== //
     public BorrowerDataManagement() {}
     
-    // GET Methods ----- //
+    
+    // GETTER METHODS ======================================================== //
     public HashMap<Integer, BorrowerDetails> getBorrowersDatabase() throws SQLException {
         
         borrowerContainer = new HashMap<>();
@@ -139,6 +149,8 @@ public class BorrowerDataManagement {
         }
     }
     
+    
+    // INSERT & DELETE METHODS =============================================== //
     public int insertBorrower(
             String borrowerName_temp,
             LocalDate borrowerBirthday_temp,
@@ -207,7 +219,13 @@ public class BorrowerDataManagement {
         }
     }
     
-    public void updateBorrowerName(int borrowerID_temp, String newBorrowerName_temp, String modifiedBy_temp) throws SQLException {
+    
+    // UPDATE METHODS ======================================================== //
+    public void updateBorrowerName(
+            int borrowerID_temp, 
+            String newBorrowerName_temp, 
+            String modifiedBy_temp
+    ) throws SQLException {
 
         String sql_0 = """
                        SELECT borrowerName
@@ -239,18 +257,13 @@ public class BorrowerDataManagement {
                        ) VALUES (?, ?, ?, ?)
                        """;
 
-        // ONE CONNECTION FOR ALL OPERATIONS
         try (Connection connection = DatabaseConnection.getConnection()) {
 
-            // Disable automatic committing
             connection.setAutoCommit(false);
 
             try {
 
-                // STEP 1: Retrieve old value
-
                 String oldValue;
-
                 try (PreparedStatement pstmt = connection.prepareStatement(sql_0)) {
 
                     pstmt.setInt(1, borrowerID_temp);
@@ -265,14 +278,10 @@ public class BorrowerDataManagement {
                     }
                 }
 
-                // Check whether the value actually changed
-
                 if (java.util.Objects.equals(oldValue, newBorrowerName_temp)) {
                     connection.rollback();
                     return;
                 }
-
-                // STEP 2: Update borrower
 
                 try (PreparedStatement pstmt = connection.prepareStatement(sql_1)) {
 
@@ -282,10 +291,7 @@ public class BorrowerDataManagement {
                     pstmt.executeUpdate();
                 }
 
-                // STEP 3: Insert change set
-
                 int generatedKey;
-
                 try (PreparedStatement pstmt = connection.prepareStatement(sql_2, Statement.RETURN_GENERATED_KEYS)) {
 
                     pstmt.setInt(1, borrowerID_temp);
@@ -302,8 +308,6 @@ public class BorrowerDataManagement {
                     }
                 }
 
-                // STEP 4: Insert audit log
-
                 try (PreparedStatement pstmt = connection.prepareStatement(sql_3)) {
 
                     pstmt.setInt(1, generatedKey);
@@ -313,13 +317,10 @@ public class BorrowerDataManagement {
 
                     pstmt.executeUpdate();
                 }
-
-                // ALL OPERATIONS SUCCEEDED
+                
                 connection.commit();
-
             } catch (SQLException | RuntimeException e) {
 
-                // SOMETHING FAILED
                 try {
                     connection.rollback();
                 } catch (SQLException rollbackError) {
@@ -700,25 +701,8 @@ public class BorrowerDataManagement {
         
         String sql_1 = """
                        UPDATE borrowers
-                       SET borrowerStatus = ?,
-                           borrowerLatestUpdate  = CURRENT_TIMESTAMP
+                       SET borrowerStatus = ?
                        WHERE borrowerID = ?
-                       """;
-        
-        String sql_2 = """
-                       INSERT INTO borrower_change_sets (
-                            BCSBorrowerID,
-                            BCSModifiedBy
-                       ) VALUES (?, ?)
-                       """;
-        
-        String sql_3 = """
-                       INSERT INTO borrower_audit_logs (
-                            BAL_BCSSetID,
-                            BALFieldChanged,
-                            BALOldValue,
-                            BALNewValue
-                       ) VALUES (?, ?, ?, ?)
                        """;
         
         try (Connection connection = DatabaseConnection.getConnection()) {
@@ -763,33 +747,6 @@ public class BorrowerDataManagement {
                     }
                 }
                 
-                int generatedKey;
-                try (PreparedStatement pstmt = connection.prepareStatement(sql_2, Statement.RETURN_GENERATED_KEYS)) {
-                
-                    pstmt.setInt(1, borrowerID_temp);
-                    pstmt.setString(2, (modifiedBy_temp == null || modifiedBy_temp.isBlank()) ? null : modifiedBy_temp);
-                    pstmt.executeUpdate();
-                    
-                    try (ResultSet generatedKeys =  pstmt.getGeneratedKeys()) {
-                    
-                        if (!generatedKeys.next()) {
-                        
-                            throw new SQLException("Failed to generate change set ID.");
-                        }
-                        
-                        generatedKey = generatedKeys.getInt(1);
-                    }
-                }
-                
-                try (PreparedStatement pstmt = connection.prepareStatement(sql_3)) {
-                
-                    pstmt.setInt(1, generatedKey);
-                    pstmt.setString(2, "borrower.borrowerStatus");
-                    pstmt.setString(3, oldValue);
-                    pstmt.setString(4, newBorrowerStatus_temp);
-                    pstmt.executeUpdate();
-                }
-                
                 connection.commit();
             } catch (SQLException | RuntimeException e) {
             
@@ -805,6 +762,7 @@ public class BorrowerDataManagement {
                 throw e;
             }
         }
+        
     }
     
 }

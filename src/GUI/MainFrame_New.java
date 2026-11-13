@@ -6,6 +6,8 @@ import javax.swing.JFrame;
 import javax.swing.JTabbedPane;
 
 import ManagementClasses.*;
+import java.awt.Window;
+import javax.swing.SwingUtilities;
 
 public class MainFrame_New extends JFrame {
 
@@ -31,9 +33,7 @@ public class MainFrame_New extends JFrame {
 
         loanAccountManagement = new LoanAccountManagement();
 
-        paymentsManagement = new PaymentsManagement(
-            loanAccountManagement
-        );
+        paymentsManagement = new PaymentsManagement();
     }
 
     private void initializeFrame() {
@@ -90,4 +90,5 @@ public class MainFrame_New extends JFrame {
         
         return tabbedPane;
     }
+    
 }
