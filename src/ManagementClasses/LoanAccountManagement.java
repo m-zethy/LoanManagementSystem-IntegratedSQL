@@ -114,10 +114,27 @@ public class LoanAccountManagement {
         BigDecimal loanAccountPrincipalAmount_temp,
         String loanAccountInterestType_temp,
         BigDecimal loanAccountInterestRate_temp,
-        BigDecimal loanAccountNumberInYears_temp
+        BigDecimal loanAccountTimeNumber_temp,
+        String loanAccountTimeType_temp        
     ) throws SQLException {
         
         calculator = new LoanCalculator();
+        
+        BigDecimal loanAccountNumberInYears_temp = null;        
+        if (loanAccountTimeType_temp.toLowerCase().trim().contains("week")) {
+        
+            loanAccountNumberInYears_temp = (loanAccountTimeNumber_temp.multiply(
+                    new BigDecimal("365").divide(new BigDecimal("52"))
+            )).divide(new BigDecimal("365"));
+        } else if (loanAccountTimeType_temp.toLowerCase().trim().contains("month")) {
+        
+            loanAccountNumberInYears_temp = (loanAccountTimeNumber_temp.multiply(
+                    new BigDecimal("365").divide(new BigDecimal("12"))
+            )).divide(new BigDecimal("365"));
+        } else if (loanAccountTimeType_temp.toLowerCase().trim().contains("year")) {
+        
+            loanAccountNumberInYears_temp = loanAccountTimeNumber_temp;
+        } else throw new IllegalArgumentException("Invalid time unit.");
         
         BigDecimal loanAccountOutstandingBalance = null;
         if (loanAccountInterestType_temp.toLowerCase().contains("simple")) {
