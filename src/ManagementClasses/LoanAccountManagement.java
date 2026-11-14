@@ -1,24 +1,67 @@
 package ManagementClasses;
 
+
+// IMPORT PACKAGES =========================================================== //
+import DomainClasses.BorrowerDetails;
 import DomainClasses.LoanAccountDetails;
+import DataStorageClasses.BorrowerDataManagement;
 import DataStorageClasses.LoanAccountDataManagement;
 
+
+// IMPORT JAVA LIBRARY ======================================================= //
 import java.sql.SQLException;
 import java.math.BigDecimal;
-
 import java.util.HashMap;
+import java.util.ArrayList;
 import java.time.LocalDateTime;
 
+
+
+// MAIN CLASS ================================================================ //
 public class LoanAccountManagement {
 
+    
+    // MAIN VARIABLES ======================================================== //
+    private static BorrowerDataManagement borrowerDataManagement;
     private static LoanAccountDataManagement loanAccountDataManagement;
     private static LoanCalculator calculator;
-
+    
+    
+    // CONSTRUCTOR =========================================================== //
     public LoanAccountManagement() {
-
+        
+        borrowerDataManagement = new BorrowerDataManagement();
         loanAccountDataManagement = new LoanAccountDataManagement();
     }
+    
+    
+    // GETTER METHODS ======================================================== //
+    public HashMap<Integer, LoanAccountDetails> getAllLoanAccounts() throws SQLException {
 
+        return loanAccountDataManagement.getLoanAccountsDatabase();
+    }
+    
+    public LoanAccountDetails getLoanAccount(int loanAccountID_temp) throws SQLException {
+
+        return loanAccountDataManagement.getLoanAccount(loanAccountID_temp);
+    }
+    
+    public ArrayList<String> getLoanAccountAllBorrowerIDAndNames() throws SQLException {
+    
+        ArrayList<String> listContainer = new ArrayList<>();
+        HashMap<Integer, BorrowerDetails> borrowerContainer = borrowerDataManagement.getBorrowersDatabase();
+        
+        for (BorrowerDetails borrower : borrowerContainer.values()) {
+        
+            if (borrower == null) continue;
+            
+            String option = "B" + borrower.getBorrowerID() + " - " + borrower.getBorrowerName();
+            listContainer.add(option);
+        }
+        
+        return listContainer;
+    }
+    
     public String getLoanAccountStatus(int loanAccountID) throws SQLException {
 
         LoanAccountDetails loanAccount = loanAccountDataManagement.getLoanAccount(loanAccountID);
@@ -26,14 +69,14 @@ public class LoanAccountManagement {
         return loanAccount.getLoanAccountLoanStatus();
     }
 
-    public LocalDateTime getLoanAccountDateOfCreation_temp(int loanAccountID) throws SQLException {
+    public LocalDateTime getLoanAccountDateOfCreation(int loanAccountID) throws SQLException {
 
         LoanAccountDetails loanAccount = loanAccountDataManagement.getLoanAccount(loanAccountID);
 
         return loanAccount.getLoanAccountDateOfcreation();
     }
 
-    public BigDecimal getLoanAccountFutureValue_temp(int loanAccountID) throws SQLException {
+    public BigDecimal getLoanAccountFutureValue(int loanAccountID) throws SQLException {
         
         LoanAccountDetails loanAccount = loanAccountDataManagement.getLoanAccount(loanAccountID);
         
@@ -63,7 +106,9 @@ public class LoanAccountManagement {
 
         return loanAccountFutureValue;
     }
-
+    
+    
+    // CREATE & DELETE METHODS =============================================== //
     public int createLoanAccount(
         int loanAccountBorrowerID_temp,
         BigDecimal loanAccountPrincipalAmount_temp,
@@ -103,23 +148,16 @@ public class LoanAccountManagement {
         return loanAccountID_temp;
     }
 
-    public LoanAccountDetails getLoanAccountByID(int loanAccountID_temp) throws SQLException {
-
-        return loanAccountDataManagement.getLoanAccount(loanAccountID_temp);
-    }
-
     public void deleteLoanAccountDetails(int loanAccountID_temp) throws SQLException {
 
         loanAccountDataManagement.deleteLoanAccount(loanAccountID_temp);
     }
 
-    public void changeLoanAccountStatus(int loanAccountID_temp, String newLoanAccountStatus) throws SQLException {
+    
+    // UPDATE METHODS ======================================================== //
+    public void updateLoanAccountStatus(int loanAccountID_temp, String newLoanAccountStatus) throws SQLException {
 
         loanAccountDataManagement.updateLoanAccountStatus(loanAccountID_temp, newLoanAccountStatus, "SYSTEM");
     }
-
-    public HashMap<Integer, LoanAccountDetails> getAllLoanAccounts() throws SQLException {
-
-        return loanAccountDataManagement.getLoanAccountsDatabase();
-    }
+    
 }

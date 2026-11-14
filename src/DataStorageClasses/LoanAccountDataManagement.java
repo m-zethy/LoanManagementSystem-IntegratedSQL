@@ -1,9 +1,13 @@
 package DataStorageClasses;
 
-import DomainClasses.LoanAccountDetails;
 
+// IMPORT PACKAGES =========================================================== //
+import DomainClasses.LoanAccountDetails;
 import Database.DatabaseConnection;
 import ManagementClasses.LoanCalculator;
+
+
+// IMPORT JAVA LIBRARY (SQL) ================================================= //
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -11,21 +15,26 @@ import java.sql.Statement;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 
+
+// IMPORT JAVA LIBRARY ======================================================= //
 import java.util.HashMap;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
+
+// MAIN CLASS ================================================================ //
 public class LoanAccountDataManagement {
     
+    // MAIN VARIABLES ======================================================== //
     HashMap<Integer, LoanAccountDetails> loanAccountContainer;
     LoanAccountDetails loanAccount;
     
-    // Constructor ----- //
+    // CONSTRUCTOR =========================================================== //
     public LoanAccountDataManagement() {}
     
-    // GET Methods ----- //
+    // GETTER METHODS ======================================================== //
     public HashMap<Integer, LoanAccountDetails> getLoanAccountsDatabase() throws SQLException {
         
         loanAccountContainer = new HashMap<>();
@@ -135,6 +144,8 @@ public class LoanAccountDataManagement {
         }
     }
     
+    
+    // INSERT & DELETE METHODS  ============================================== //
     public int insertLoanAccount(
             int loanAccountBorrowerID_temp,
             BigDecimal loanAccountPrincipalAmount_temp,
@@ -225,6 +236,8 @@ public class LoanAccountDataManagement {
         }
     }
     
+    
+    // UPDATE METHODS ======================================================== //
     public void updateLoanAccountFieldValue(String loanAccountField_temp, int loanAccountID_temp, String newloanAccountFieldValue_temp, String modifiedBy_temp) throws SQLException {
     
         if (!java.util.Set.of(
