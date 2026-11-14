@@ -8,6 +8,7 @@ import DataStorageClasses.BorrowerDataManagement;
 
 // IMPORT JAVA LIBRARY ======================================================= //
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -36,6 +37,22 @@ public class BorrowerManagement {
     public BorrowerDetails getBorrower(int borrowerID_temp) throws SQLException {
         
         return borrowerDataManagement.getBorrower(borrowerID_temp);
+    }
+    
+    public ArrayList<String> getLoanAccountAllBorrowerIDAndName() throws SQLException {
+    
+        ArrayList<String> listContainer = new ArrayList<>();
+        HashMap<Integer, BorrowerDetails> borrowerContainer = borrowerDataManagement.getBorrowersDatabase();
+        
+        for (BorrowerDetails borrower : borrowerContainer.values()) {
+        
+            if (borrower == null) continue;
+            
+            String option = "B" + borrower.getBorrowerID() + " - " + borrower.getBorrowerName();
+            listContainer.add(option);
+        }
+        
+        return  listContainer;
     }
     
     public String getBorrowerName(int borrowerID) throws SQLException {
