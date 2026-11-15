@@ -113,12 +113,14 @@ public class LoanAccountManagement {
         int loanAccountBorrowerID_temp,
         BigDecimal loanAccountPrincipalAmount_temp,
         String loanAccountInterestType_temp,
-        BigDecimal loanAccountInterestRate_temp,
+        BigDecimal loanAccountInterestRate_temp_percetage,
         BigDecimal loanAccountTimeNumber_temp,
         String loanAccountTimeType_temp        
     ) throws SQLException {
-        
+               
         calculator = new LoanCalculator();
+        
+        BigDecimal loanAccountInterestRate_temp = loanAccountInterestRate_temp_percetage.divide(new BigDecimal("100"));
         
         BigDecimal loanAccountNumberInYears_temp = null;        
         if (loanAccountTimeType_temp.toLowerCase().trim().contains("week")) {
@@ -135,6 +137,13 @@ public class LoanAccountManagement {
         
             loanAccountNumberInYears_temp = loanAccountTimeNumber_temp;
         } else throw new IllegalArgumentException("Invalid time unit.");
+        
+        loanAccountBorrowerIDValidator(loanAccountBorrowerID_temp);
+        loanAccountPrincipalAmountValidator(loanAccountPrincipalAmount_temp);
+        loanAccountInterestTypeValidator(loanAccountInterestType_temp);
+        loanAccountInterestRateValidator(loanAccountInterestRate_temp);
+        loanAccountTimeNumberValidator(loanAccountTimeNumber_temp);
+        loanAccountTimeTypeValidator(loanAccountTimeType_temp);
         
         BigDecimal loanAccountOutstandingBalance = null;
         if (loanAccountInterestType_temp.toLowerCase().contains("simple")) {
@@ -175,6 +184,66 @@ public class LoanAccountManagement {
     public void updateLoanAccountStatus(int loanAccountID_temp, String newLoanAccountStatus) throws SQLException {
 
         loanAccountDataManagement.updateLoanAccountStatus(loanAccountID_temp, newLoanAccountStatus, "SYSTEM");
+    }
+    
+    
+    // VALIDATOR METHODS ===================================================== //
+    private void loanAccountBorrowerIDValidator(int loanAccountBorrowerID_temp) {
+    
+        if (loanAccountBorrowerID_temp < 200001 || loanAccountBorrowerID_temp > 299999) {
+        
+            throw new IllegalArgumentException("Invalid borrower id.");
+        }
+    }
+    
+    private void loanAccountPrincipalAmountValidator(BigDecimal loanAccountPrincipalAmount_temp) {
+    
+        if (loanAccountPrincipalAmount_temp.compareTo(BigDecimal.ZERO) <= 0) {
+        
+            throw new IllegalArgumentException("Amount inputted must be greater than zero.");
+        }
+    }
+    
+    private void loanAccountInterestTypeValidator(String loanAccountInterestType_temp) {
+    
+        if (loanAccountInterestType_temp == null || loanAccountInterestType_temp.isBlank()) {
+        
+            throw new IllegalArgumentException("Interest type cannot be blank.");
+        }
+        
+        if (!loanAccountInterestType_temp.contains("simple") && !loanAccountInterestType_temp.contains("compound")) {
+        
+            throw new IllegalArgumentException("Chosen interest type is invalid.");
+        }
+    }
+    
+    private void loanAccountInterestRateValidator(BigDecimal loanAccountInterestRate_temp) {
+    
+        if (loanAccountInterestRate_temp.compareTo(BigDecimal.ZERO) <= 0) {
+        
+            throw new IllegalArgumentException("Interest rate must be greater than zero.");
+        }
+    }
+    
+    private void loanAccountTimeNumberValidator(BigDecimal loanAccountInterestRate_temp) {
+    
+        if (loanAccountInterestRate_temp.compareTo(BigDecimal.ZERO) <= 0) {
+        
+            throw new IllegalArgumentException("Number of time must be greater than zero.");
+        }
+    }
+    
+    private void loanAccountTimeTypeValidator(String loanAccountTimeType_temp) {
+    
+        if (loanAccountTimeType_temp == null || loanAccountTimeType_temp.isBlank()) {
+        
+            throw new IllegalArgumentException("Interest type cannot be blank.");
+        }
+        
+        if (!loanAccountTimeType_temp.contains("year") && !loanAccountTimeType_temp.contains("month") && !loanAccountTimeType_temp.contains("month")) {
+        
+            throw new IllegalArgumentException("Chosen time unit is invalid.");
+        }
     }
     
 }

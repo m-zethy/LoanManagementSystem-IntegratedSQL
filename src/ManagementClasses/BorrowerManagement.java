@@ -144,9 +144,9 @@ public class BorrowerManagement {
     
     private void borrowerGenderValidator(char borrowerGender_temp) {
     
-        if (borrowerGender_temp != 'M' || borrowerGender_temp != 'm' ||
-            borrowerGender_temp != 'F' || borrowerGender_temp != 'f' ||
-            borrowerGender_temp != ' ' || borrowerGender_temp != '\0'
+        if (borrowerGender_temp != 'M' && borrowerGender_temp != 'm' &&
+            borrowerGender_temp != 'F' && borrowerGender_temp != 'f' &&
+            borrowerGender_temp != ' ' && borrowerGender_temp != '\0'
         ) {
         
             throw  new IllegalArgumentException("Invalid borrower gender input.");
@@ -177,7 +177,7 @@ public class BorrowerManagement {
     
         if (!borrowerEmailAddress_temp.isBlank()) {
         
-            if (borrowerEmailAddress_temp.trim().matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
+            if (!borrowerEmailAddress_temp.trim().matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
             
                 throw new IllegalArgumentException("Please enter a valid email address.");
             }

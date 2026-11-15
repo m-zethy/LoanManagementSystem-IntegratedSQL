@@ -1,26 +1,30 @@
-
 package GUI;
 
+
+// IMPORT PACKAGES =========================================================== //
 import ManagementClasses.BorrowerManagement;
 
+
+// IMPORT JAVA LIBRARY ======================================================= //
 import java.awt.*;
+import java.sql.SQLException;
 import javax.swing.*;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
+
+// MAIN CLASS ================================================================ //
 public class AddLoanAccountPanel_New extends JPanel {
-
+    
+    // MAIN VARIBLES ========================================================= //
+    private BorrowerManagement borrowerManagement;
     private LoanAccountPanel_New loanAccountPanel;
+    private DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MM/dd/yyyy");
 
-    private DateTimeFormatter formatter =
-        DateTimeFormatter.ofPattern("MM/dd/yyyy");
-
-    // Main Sections
     private JPanel headerPanel;
     private JPanel loanDetailsPanel;
     private JPanel footerPanel;
 
-    // Subsections
     private JPanel borrowerPanel;
     private JPanel principalAmountPanel;
     private JPanel interestTypePanel;
@@ -29,11 +33,9 @@ public class AddLoanAccountPanel_New extends JPanel {
     private JPanel datePanel;
     private JPanel loanStatusPanel;
 
-    // Title labels
     private JLabel title;
     private JLabel description;
 
-    // Field labels
     private JLabel borrower;
     private JLabel principalAmount;
     private JLabel interestType;
@@ -42,7 +44,6 @@ public class AddLoanAccountPanel_New extends JPanel {
     private JLabel date;
     private JLabel loanStatus;
 
-    // Input Components
     private JComboBox<String> cboBorrower;
     private JTextField txtPrincipalAmount;
     private JComboBox<String> cboInterestType;
@@ -52,31 +53,43 @@ public class AddLoanAccountPanel_New extends JPanel {
     private JFormattedTextField txtDate;
     private JComboBox<String> cboLoanStatus;
 
-    // Buttons
     private JButton createAccount;
     private JButton cancelCreation;
-
+    
+    
+    // CONSTRUCTOR =========================================================== //
     public AddLoanAccountPanel_New(
         LoanAccountPanel_New loanAccountPanel
     ) {
+        
+        try {
+        
+            this.borrowerManagement = new BorrowerManagement();
+            this.loanAccountPanel = loanAccountPanel;
 
-        this.loanAccountPanel = loanAccountPanel;
+            setLayout(new BorderLayout(10, 15));
+            setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
-        setLayout(new BorderLayout(10, 15));
-        setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+            initializeComponents();
+            initializeHeader();
+            initializeLoanDetails();
+            initializeFooter();
+            initializeEvents();
 
-        initializeComponents();
-        initializeHeader();
-        initializeLoanDetails();
-        initializeFooter();
-        initializeEvents();
-
-        add(headerPanel, BorderLayout.NORTH);
-        add(loanDetailsPanel, BorderLayout.CENTER);
-        add(footerPanel, BorderLayout.SOUTH);
+            add(headerPanel, BorderLayout.NORTH);
+            add(loanDetailsPanel, BorderLayout.CENTER);
+            add(footerPanel, BorderLayout.SOUTH);
+        } catch (SQLException e) {
+        
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(null, "Failed to retrieve borrower details.", "Data Retrieval Error", JOptionPane.ERROR_MESSAGE);
+            
+            Window window = SwingUtilities.getWindowAncestor(this);
+            if (window != null) window.dispose();
+        }
     }
 
-    private void initializeComponents() {
+    private void initializeComponents() throws SQLException {
 
         // Main Panels
         headerPanel = new JPanel();
@@ -96,7 +109,7 @@ public class AddLoanAccountPanel_New extends JPanel {
         cboBorrower = new JComboBox<>();
         cboBorrower.addItem("");
 
-        for (String borrower : BorrowerManagement.getBorrowerID_Name()) {
+        for (String borrower : borrowerManagement.getLoanAccountAllBorrowerIDAndName()) {
             cboBorrower.addItem(borrower);
         }
 
