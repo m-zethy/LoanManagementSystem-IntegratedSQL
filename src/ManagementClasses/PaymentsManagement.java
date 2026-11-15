@@ -4,6 +4,7 @@ package ManagementClasses;
 // IMPORT PACKAGES =========================================================== //
 import DomainClasses.PaymentDetails;
 import DataStorageClasses.PaymentDataManagement;
+import DomainClasses.LoanAccountDetails;
 
 
 // IMPORT JAVA LIBRARY ======================================================= //
@@ -11,7 +12,8 @@ import java.sql.SQLException;
 import java.math.BigDecimal;
 import java.util.HashMap;
 import java.time.LocalDateTime;
-import java.util.List;;
+import java.util.List;
+import java.util.ArrayList;
 
 
 // MAIN CLASS ================================================================ //
@@ -46,6 +48,22 @@ public class PaymentsManagement {
     public PaymentDetails getPaymentByID(int paymentID_temp) throws SQLException {
 
         return paymentDataManagement.getPayment(paymentID_temp);
+    }
+    
+    public ArrayList<String> getPaymentAllLoanAccountIDAndBorrowerID() throws SQLException {
+    
+        ArrayList<String> listContainer = new ArrayList<>();
+        HashMap<Integer, LoanAccountDetails> loanAccountContainer = loanAccountManagement.getAllLoanAccounts();
+        
+        for (LoanAccountDetails loanAccount : loanAccountContainer.values()) {
+        
+            if (loanAccount == null) continue;
+            
+            String option = "L" + loanAccount.getLoanAccountID()+ " - B" + loanAccount.getLoanAccountBorrowerID();
+            listContainer.add(option);
+        }
+        
+        return listContainer;
     }
     
     

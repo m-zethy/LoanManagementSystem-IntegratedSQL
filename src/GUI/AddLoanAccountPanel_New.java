@@ -2,7 +2,7 @@ package GUI;
 
 
 // IMPORT PACKAGES =========================================================== //
-import ManagementClasses.BorrowerManagement;
+import ManagementClasses.LoanAccountManagement;
 
 
 // IMPORT JAVA LIBRARY ======================================================= //
@@ -21,7 +21,7 @@ import javax.swing.text.NumberFormatter;
 public class AddLoanAccountPanel_New extends JPanel {
     
     // MAIN VARIBLES ========================================================= //
-    private BorrowerManagement borrowerManagement;
+    private LoanAccountManagement loanAccountManagement;
     private LoanAccountPanel_New loanAccountPanel;
     private DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyy-MM-dd");
     
@@ -68,7 +68,7 @@ public class AddLoanAccountPanel_New extends JPanel {
         
         try {
         
-            this.borrowerManagement = new BorrowerManagement();
+            this.loanAccountManagement = new LoanAccountManagement();
             this.loanAccountPanel = loanAccountPanel;
 
             setLayout(new BorderLayout(10, 15));
@@ -113,7 +113,7 @@ public class AddLoanAccountPanel_New extends JPanel {
         // INPUT FIELDS ------------------------------------------------------ //
         cboBorrower = new JComboBox<>();
         cboBorrower.addItem("");
-        for (String borrower : borrowerManagement.getLoanAccountAllBorrowerIDAndName()) {
+        for (String borrower : loanAccountManagement.getLoanAccountAllBorrowerIDAndNames()) {
             cboBorrower.addItem(borrower);
         }
 

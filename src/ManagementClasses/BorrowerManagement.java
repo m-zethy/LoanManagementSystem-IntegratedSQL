@@ -56,22 +56,6 @@ public class BorrowerManagement {
         return borrowerDataManagement.getBorrower(borrowerID_temp);
     }
     
-    public ArrayList<String> getLoanAccountAllBorrowerIDAndName() throws SQLException {
-    
-        ArrayList<String> listContainer = new ArrayList<>();
-        HashMap<Integer, BorrowerDetails> borrowerContainer = borrowerDataManagement.getBorrowersDatabase();
-        
-        for (BorrowerDetails borrower : borrowerContainer.values()) {
-        
-            if (borrower == null) continue;
-            
-            String option = "B" + borrower.getBorrowerID() + " - " + borrower.getBorrowerName();
-            listContainer.add(option);
-        }
-        
-        return  listContainer;
-    }
-    
     public String getBorrowerName(int borrowerID) throws SQLException {
         
         BorrowerDetails borrower = borrowerDataManagement.getBorrower(borrowerID);

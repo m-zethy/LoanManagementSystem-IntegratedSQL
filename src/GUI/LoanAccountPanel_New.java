@@ -238,7 +238,6 @@ public class LoanAccountPanel_New extends JPanel {
         );
     }
 
-    // Adds a loan account card to the list
     public void addLoanAccountCard(
         int loanAccountID,
         BigDecimal principalAmount,

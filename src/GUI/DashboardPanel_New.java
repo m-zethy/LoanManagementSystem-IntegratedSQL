@@ -4,6 +4,7 @@ import DomainClasses.*;
 import ManagementClasses.*;
 
 import java.awt.*;
+import java.sql.SQLException;
 import java.text.DecimalFormat;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -34,19 +35,25 @@ public class DashboardPanel_New extends JPanel {
         PaymentsManagement paymentsManagement_temp
     ) {
 
-        borrowerManagement = borrowerManagement_temp;
-        loanAccountManagement = loanAccountManagement_temp;
-        paymentsManagement = paymentsManagement_temp;
+        try {
+        
+            borrowerManagement = borrowerManagement_temp;
+            loanAccountManagement = loanAccountManagement_temp;
+            paymentsManagement = paymentsManagement_temp;
 
-        initializeComponents();
-        refreshDashboard();
+            initializeComponents();
+            refreshDashboard();
+        } catch (SQLException e) {
+        
+            e.printStackTrace();
+        }
     }
 
     // ==========================================
     // INITIALIZE COMPONENTS
     // ==========================================
 
-    private void initializeComponents() {
+    private void initializeComponents() throws SQLException{
 
         setLayout(new BorderLayout(15, 15));
         setBackground(new Color(245, 247, 250));
@@ -141,7 +148,13 @@ public class DashboardPanel_New extends JPanel {
         // REFRESH BUTTON
         JButton btnRefresh = new JButton("Refresh Dashboard");
 
-        btnRefresh.addActionListener(e -> refreshDashboard());
+        btnRefresh.addActionListener(e -> {
+            try {
+                refreshDashboard();
+            } catch (SQLException ex) {
+                System.getLogger(DashboardPanel_New.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+            }
+        });
 
         JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
 
@@ -165,7 +178,7 @@ public class DashboardPanel_New extends JPanel {
     // REFRESH DASHBOARD
     // ==========================================
 
-    public void refreshDashboard() {
+    public void refreshDashboard() throws SQLException {
 
         lblDate.setText(
             "Today: " + LocalDate.now()
@@ -179,7 +192,7 @@ public class DashboardPanel_New extends JPanel {
     // STATISTICS
     // ==========================================
 
-    private void refreshStatistics() {
+    private void refreshStatistics() throws SQLException {
 
         statisticsPanel.removeAll();
 

@@ -4,7 +4,6 @@ package DataStorageClasses;
 // IMPORT PACKAGES =========================================================== //
 import DomainClasses.LoanAccountDetails;
 import Database.DatabaseConnection;
-import ManagementClasses.LoanCalculator;
 
 
 // IMPORT JAVA LIBRARY (SQL) ================================================= //
@@ -18,10 +17,8 @@ import java.sql.Timestamp;
 
 // IMPORT JAVA LIBRARY ======================================================= //
 import java.util.HashMap;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 
 
 // MAIN CLASS ================================================================ //

@@ -219,31 +219,25 @@ public class PaymentsPanel_New_New extends JPanel {
     
     // CREATE METHODS ======================================================== //
     public void createAccount(
-        String borrowerName_temp,
-        LocalDate borrowerAge_temp,
-        char borrowerGender_temp,
-        String borrowerAddress_temp,
-        String borrowerPhoneNo_temp,
-        String borrowerEmailAddress_temp
+        String paymentTitle_temp,
+        int paymentloanAccountID_temp,
+        BigDecimal paymentAmount_temp,
+        String paymentMethod_temp
     ) throws SQLException, IllegalArgumentException {
 
-        int borrowerID_temp = borrowerManagement.createBorrowerAccount(
-            borrowerName_temp,
-            borrowerAge_temp,
-            borrowerGender_temp,
-            borrowerAddress_temp,
-            borrowerPhoneNo_temp,
-            borrowerEmailAddress_temp
+        int paymentID_temp = paymentsManagement.createPayment(
+            paymentTitle_temp,
+            paymentloanAccountID_temp,
+            paymentAmount_temp,
+            paymentMethod_temp
         );
 
-        addBorrowerCard(
-            borrowerID_temp,
-            borrowerName_temp.trim(),
-            borrowerPhoneNo_temp.trim(),
-            borrowerEmailAddress_temp.trim(),
-            borrowerAddress_temp.trim(),
-            borrowerManagement.getBorrowerStatus(borrowerID_temp),
-            1
+        addPaymentCard(
+                paymentID_temp,
+                paymentTitle_temp,
+                paymentloanAccountID_temp,
+                paymentAmount_temp,
+                paymentsManagement.getPaymentDateOfCreation(paymentID_temp)
         );
     }
 
@@ -280,7 +274,7 @@ public class PaymentsPanel_New_New extends JPanel {
 
         int totalBorrowers = 0;
 
-        for (Component component : borrowerListPanel.getComponents()) {
+        for (Component component : paymentListPanel.getComponents()) {
 
             if (component instanceof BorrowerCard) {
                 totalBorrowers++;

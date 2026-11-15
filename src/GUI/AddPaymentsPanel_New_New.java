@@ -1,8 +1,13 @@
 package GUI;
 
 
+//IMPORT PACKAGES ============================================================ //
+import ManagementClasses.PaymentsManagement;
+
+
 // IMPORT JAVA LIBRARY ======================================================= //
 import java.awt.*;
+import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.text.ParseException;
 import java.time.LocalDate;
@@ -18,38 +23,32 @@ import javax.swing.text.MaskFormatter;
 public class AddPaymentsPanel_New_New extends JPanel {
     
     // MAIN VARIABLES ======================================================== //
-    private PaymentsPanel_New_New borrowerAccountPanel;
+    private PaymentsPanel_New_New paymentAccountPanel;
     private DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private MaskFormatter formatter;
+    private PaymentsManagement paymentsManagement;
     
     private JPanel headerPanel;
-    private JPanel borrowerDetailsPanel;
+    private JPanel paymentDetailsPanel;
     private JPanel footerPanel;
 
-    private JPanel borrowerName;
-    private JPanel borrowerAge;
-    private JPanel borrowerGender;
-    private JPanel borrowerAddress;
-    private JPanel borrowerPhoneNo;
-    private JPanel borrowerEmailAddress;
+    private JPanel paymentTitle;
+    private JPanel paymentLoanAccountID;
+    private JPanel paymentAmount;
+    private JPanel paymentMethod;
 
     private JLabel title;
     private JLabel description;
 
-    private JLabel name;
-    private JLabel age;
-    private JLabel gender;
-    private JLabel address;
-    private JLabel phoneNo;
-    private JLabel emailAddress;
+    private JLabel lblTitle;
+    private JLabel lblLoanAccountID;
+    private JLabel lblAmount;
+    private JLabel lblPaymentMethod;
 
-    private JTextField txtName;
-    private JFormattedTextField txtBirthday;
-    private JRadioButton radBtnMale;
-    private JRadioButton radBtnFemale;
-    private JTextArea txtAddress;
-    private JFormattedTextField txtPhoneNo;
-    private JTextField txtEmailAddress;
+    private JTextField txtTitle;
+    private JComboBox<String> cboLoanAccountID;
+    private JTextField txtAmount;
+    private JComboBox<String> cboPaymentMethod;
 
     private ButtonGroup radioGroup;
 
@@ -58,102 +57,83 @@ public class AddPaymentsPanel_New_New extends JPanel {
     
     
     // CONSTRUCTOR =========================================================== //
-    public AddPaymentsPanel_New_New(PaymentsPanel_New_New borrowerAccountPanel) {
+    public AddPaymentsPanel_New_New(PaymentsPanel_New_New paymentPanel) {
 
-        if (borrowerAccountPanel == null) {
+        if (paymentPanel == null) {
             
-            throw new IllegalArgumentException("Borrower account panel cannot be null.");
+            throw new IllegalArgumentException("Payment panel cannot be null.");
         }
+        
+        try {
+        
+            this.paymentAccountPanel = paymentPanel;
+            this.paymentsManagement = new PaymentsManagement();
 
-        this.borrowerAccountPanel = borrowerAccountPanel;
+            setLayout(new BorderLayout(10, 15));
+            setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
-        setLayout(new BorderLayout(10, 15));
-        setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+            initializeComponents();
+            initializeHeader();
+            initializeBorrowerDetails();
+            initializeFooter();
+            initializeEvents();
 
-        initializeComponents();
-        initializeHeader();
-        initializeBorrowerDetails();
-        initializeFooter();
-        initializeEvents();
-
-        add(headerPanel, BorderLayout.NORTH);
-        add(borrowerDetailsPanel, BorderLayout.CENTER);
-        add(footerPanel, BorderLayout.SOUTH);
+            add(headerPanel, BorderLayout.NORTH);
+            add(paymentDetailsPanel, BorderLayout.CENTER);
+            add(footerPanel, BorderLayout.SOUTH);
+        } catch (SQLException e) {
+        
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(this, "Failed to retrieve loan Account details.", "Data Retrieval Error", JOptionPane.ERROR_MESSAGE);
+            
+            Window window = SwingUtilities.getWindowAncestor(this);
+            if (window != null) window.dispose();
+        }
     }
     
     
     // INITIALIZATIONS ======================================================= //
-    private void initializeComponents() {
+    private void initializeComponents() throws SQLException {
 
         headerPanel = new JPanel();
-        borrowerDetailsPanel = new JPanel();
+        paymentDetailsPanel = new JPanel();
         footerPanel = new JPanel();
 
-        name = new JLabel("Full Name:");
-        age = new JLabel("Date Of Birth:");
-        gender = new JLabel("Gender:");
-        address = new JLabel("Home Address:");
-        phoneNo = new JLabel("Phone Number:");
-        emailAddress = new JLabel("Email Address:");
+        lblTitle = new JLabel("Payment Title:");
+        lblLoanAccountID = new JLabel("Loan Account:");
+        lblAmount = new JLabel("Amount:");
+        lblPaymentMethod = new JLabel("Payment Method:");
         
-        try {
+        txtTitle = new JTextField(25);
         
-            txtBirthday = createMaskedField("####-##-##");
-            txtPhoneNo = createMaskedField("+## (###) ### ####");
-        } catch (ParseException e) {
-        
-            e.printStackTrace();
+        cboLoanAccountID = new JComboBox<>();
+        cboLoanAccountID.addItem("");
+        for (String option : paymentsManagement.getPaymentAllLoanAccountIDAndBorrowerID()) {
+            cboLoanAccountID.addItem(option);
         }
-        
-        txtName = new JTextField(25);
-        txtAddress = new JTextArea(3, 25);
-        txtEmailAddress = new JTextField(25);
 
-        radBtnMale = new JRadioButton("Male");
-        radBtnMale.setActionCommand("M");
-        radBtnFemale = new JRadioButton("Female");
-        radBtnFemale.setActionCommand("F");
+        txtAmount = new JTextField(25);
 
-        radioGroup = new ButtonGroup();
-        radioGroup.add(radBtnMale);
-        radioGroup.add(radBtnFemale);
+        cboPaymentMethod = new JComboBox<>(new String[] {"", "CASH", "BANK TRANSFER", "CHECK"});
 
         createAccount = new JButton("Create Account");
         cancelCreation = new JButton("Cancel");
 
-        title = new JLabel("New Borrower Account");
+        title = new JLabel("New Payment");
         title.setFont(new Font("Arial", Font.BOLD, 20));
 
-        description = new JLabel("Fill in the borrower's details.");
+        description = new JLabel("Fill in the payment's details.");
         description.setFont(new Font("Arial", Font.ITALIC, 15));
-
-        borrowerName = createInputRow(name, txtName);
-        borrowerAge = createInputRow(age, txtBirthday);
-
-        borrowerAddress = createInputRow(
-            address, new JScrollPane(txtAddress)
-        );
-
-        borrowerPhoneNo = createInputRow(phoneNo, txtPhoneNo);
-
-        borrowerEmailAddress = createInputRow(
-            emailAddress, txtEmailAddress
-        );
-
-        borrowerGender = new JPanel(
-            new FlowLayout(FlowLayout.LEFT, 10, 5)
-        );
-
-        borrowerGender.add(gender);
-        borrowerGender.add(radBtnMale);
-        borrowerGender.add(radBtnFemale);
+        
+        paymentTitle = createInputRow(lblTitle, txtTitle);
+        paymentLoanAccountID = createInputRow(lblLoanAccountID, cboLoanAccountID);
+        paymentAmount = createInputRow(lblAmount, txtAmount);
+        paymentMethod = createInputRow(lblPaymentMethod, cboPaymentMethod);
     }
 
     private void initializeHeader() {
 
-        headerPanel.setLayout(
-            new BoxLayout(headerPanel, BoxLayout.Y_AXIS)
-        );
+        headerPanel.setLayout(new BoxLayout(headerPanel, BoxLayout.Y_AXIS));
 
         title.setAlignmentX(Component.LEFT_ALIGNMENT);
         description.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -165,32 +145,20 @@ public class AddPaymentsPanel_New_New extends JPanel {
 
     private void initializeBorrowerDetails() {
 
-        borrowerDetailsPanel.setLayout(
-            new BoxLayout(borrowerDetailsPanel, BoxLayout.Y_AXIS)
+        paymentDetailsPanel.setLayout(
+            new BoxLayout(paymentDetailsPanel, BoxLayout.Y_AXIS)
         );
 
-        borrowerDetailsPanel.add(borrowerName);
-        borrowerDetailsPanel.add(Box.createVerticalStrut(12));
+        paymentDetailsPanel.add(paymentTitle);
+        paymentDetailsPanel.add(Box.createVerticalStrut(12));
 
-        borrowerDetailsPanel.add(borrowerAge);
-        borrowerDetailsPanel.add(Box.createVerticalStrut(12));
+        paymentDetailsPanel.add(paymentLoanAccountID);
+        paymentDetailsPanel.add(Box.createVerticalStrut(12));
+        
+        paymentDetailsPanel.add(paymentAmount);
+        paymentDetailsPanel.add(Box.createVerticalStrut(12));
 
-        borrowerGender.setMaximumSize(
-            new Dimension(Integer.MAX_VALUE, 45)
-        );
-
-        borrowerGender.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-        borrowerDetailsPanel.add(borrowerGender);
-        borrowerDetailsPanel.add(Box.createVerticalStrut(12));
-
-        borrowerDetailsPanel.add(borrowerAddress);
-        borrowerDetailsPanel.add(Box.createVerticalStrut(12));
-
-        borrowerDetailsPanel.add(borrowerPhoneNo);
-        borrowerDetailsPanel.add(Box.createVerticalStrut(12));
-
-        borrowerDetailsPanel.add(borrowerEmailAddress);
+        paymentDetailsPanel.add(paymentMethod);
     }
 
     private void initializeFooter() {
@@ -203,85 +171,37 @@ public class AddPaymentsPanel_New_New extends JPanel {
         footerPanel.add(createAccount);
     }
 
-    public void initializeEvents() {
+    public void initializeEvents() throws SQLException {
 
-        createAccount.addActionListener(e -> createBorrower());
+        createAccount.addActionListener(e -> {
+            try {
+                createBorrower();
+            } catch (SQLException ex) {
+                ex.printStackTrace();
+            }
+        });
 
         cancelCreation.addActionListener(e -> closeDialog());
     }
 
     
     // CREATE & CLOSE METHODS ================================================ //
-    private void createBorrower() {
+    private void createBorrower() throws SQLException {
+        
+        String paymentTitle = txtTitle.getText();
+        int paymentLoanAccountID = Integer.parseInt(String.valueOf(cboLoanAccountID.getSelectedItem()).split("-")[0].trim().substring(1));
+        BigDecimal paymentAmount = new BigDecimal(txtAmount.getText());
+        String paymentMethod = String.valueOf(cboPaymentMethod.getSelectedItem());
 
-        try {
-            
-            txtBirthday.commitEdit();
-            txtPhoneNo.commitEdit();
-            
-            String name = txtName.getText().trim();
-            LocalDate birthday = LocalDate.parse(txtBirthday.getText().trim(), dateFormatter);
-            
-            char gender = '\0';
-            ButtonModel selected = radioGroup.getSelection();
-            if (selected != null) {
-            
-                gender = selected.getActionCommand().charAt(0);
-            }
-            
-            String address = txtAddress.getText().trim();
-            String phoneNo = txtPhoneNo.getText().trim();
-            String emailAddress = txtEmailAddress.getText().trim();
+        // Create account
+        paymentAccountPanel.createAccount(
+                paymentTitle,
+                paymentLoanAccountID,
+                paymentAmount,
+                paymentMethod
+        );
 
-            // Create account
-            borrowerAccountPanel.createAccount(
-                name,
-                birthday,
-                gender,
-                address,
-                phoneNo,
-                emailAddress
-            );
-
-            closeDialog();
-
-        } catch (IllegalArgumentException ex) {
-
-            JOptionPane.showMessageDialog(
-                this,
-                ex.getMessage(),
-                "Illegal Argument Exception Error",
-                JOptionPane.WARNING_MESSAGE
-            );
-
-        } catch (ParseException ex) {
-
-            JOptionPane.showMessageDialog(
-                this,
-                "An error occurred while creating the borrower account:\n"
-                    + ex.getMessage(),
-                "Parse Exception Error",
-                JOptionPane.ERROR_MESSAGE
-            );
-        } catch (SQLException ex) {
-
-            JOptionPane.showMessageDialog(
-                this,
-                "An error occurred while creating the borrower account:\n"
-                    + ex.getMessage(),
-                "SQL Exception Error",
-                JOptionPane.ERROR_MESSAGE
-            );
-        } catch (Exception ex) {
-
-            JOptionPane.showMessageDialog(
-                this,
-                "An error occurred while creating the borrower account:\n"
-                    + ex.getMessage(),
-                "General Exception Error",
-                JOptionPane.ERROR_MESSAGE
-            );
-        }
+        closeDialog();
     }
     
     private void closeDialog() {
