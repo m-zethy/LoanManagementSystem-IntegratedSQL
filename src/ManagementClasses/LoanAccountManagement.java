@@ -13,6 +13,7 @@ import java.sql.SQLException;
 import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.ArrayList;
+import java.util.List;
 import java.time.LocalDateTime;
 
 
@@ -23,6 +24,7 @@ public class LoanAccountManagement {
     
     // MAIN VARIABLES ======================================================== //
     private static BorrowerDataManagement borrowerDataManagement;
+    private static BorrowerManagement borrowerManagement;
     private static LoanAccountDataManagement loanAccountDataManagement;
     private static LoanCalculator calculator;
     
@@ -31,6 +33,7 @@ public class LoanAccountManagement {
     public LoanAccountManagement() {
         
         borrowerDataManagement = new BorrowerDataManagement();
+        borrowerManagement = new BorrowerManagement();
         loanAccountDataManagement = new LoanAccountDataManagement();
     }
     
@@ -56,6 +59,22 @@ public class LoanAccountManagement {
             if (borrower == null) continue;
             
             String option = "B" + borrower.getBorrowerID() + " - " + borrower.getBorrowerName();
+            listContainer.add(option);
+        }
+        
+        return listContainer;
+    }
+    
+    public List<Integer> getAllLoanAccountID() throws SQLException {
+    
+        List<Integer> listContainer = new ArrayList<>();
+        HashMap<Integer, LoanAccountDetails> loanAccountContainer = loanAccountDataManagement.getLoanAccountsDatabase();
+        
+        for (LoanAccountDetails loanAccount : loanAccountContainer.values()) {
+        
+            if (loanAccount == null) continue;
+            
+            int option = loanAccount.getLoanAccountID();
             listContainer.add(option);
         }
         
@@ -186,11 +205,16 @@ public class LoanAccountManagement {
     
     
     // VALIDATOR METHODS ===================================================== //
-    private void loanAccountBorrowerIDValidator(int loanAccountBorrowerID_temp) {
+    private void loanAccountBorrowerIDValidator(int loanAccountBorrowerID_temp) throws SQLException {
     
-        if (loanAccountBorrowerID_temp < 200001 || loanAccountBorrowerID_temp > 299999) {
+        if (loanAccountBorrowerID_temp < 100001 && loanAccountBorrowerID_temp > 199999) {
         
             throw new IllegalArgumentException("Invalid borrower id.");
+        }
+        
+        if (!borrowerManagement.getAllBorrowerID().contains(loanAccountBorrowerID_temp)) {
+        
+            throw new IllegalArgumentException("Borrower ID does not exists.");
         }
     }
     

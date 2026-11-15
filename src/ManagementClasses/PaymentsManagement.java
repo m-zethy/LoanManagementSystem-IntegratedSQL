@@ -1,36 +1,66 @@
 package ManagementClasses;
 
+
+// IMPORT PACKAGES =========================================================== //
 import DomainClasses.PaymentDetails;
 import DataStorageClasses.PaymentDataManagement;
 
+
+// IMPORT JAVA LIBRARY ======================================================= //
 import java.sql.SQLException;
 import java.math.BigDecimal;
-
 import java.util.HashMap;
 import java.time.LocalDateTime;
+import java.util.List;;
 
+
+// MAIN CLASS ================================================================ //
 public class PaymentsManagement {
-
-    private static PaymentDataManagement paymentDataManagement;
     
+    // MAIN VARIABLES ======================================================== //
+    private static PaymentDataManagement paymentDataManagement;
+    private static LoanAccountManagement loanAccountManagement;
+    
+    
+    // CONSTRUCTOR =========================================================== //
     public PaymentsManagement() {
 
         paymentDataManagement = new PaymentDataManagement();
+        loanAccountManagement = new LoanAccountManagement();
     }
-
-    public LocalDateTime getPaymentOfCreation_temp(int paymentID) throws SQLException {
+    
+    
+    // GETTER METHODS ======================================================== //
+    public LocalDateTime getPaymentDateOfCreation(int paymentID) throws SQLException {
 
         PaymentDetails payment = paymentDataManagement.getPayment(paymentID);
 
         return payment.getPaymentDateOfCreation();
     }
+    
+    public HashMap<Integer, PaymentDetails> getAllPayments() throws SQLException {
 
+        return paymentDataManagement.getPaymentsDatabase();
+    }
+    
+    public PaymentDetails getPaymentByID(int paymentID_temp) throws SQLException {
+
+        return paymentDataManagement.getPayment(paymentID_temp);
+    }
+    
+    
+    // CREATE & DELETE METHODS =============================================== //
     public int createPayment(
         String paymentTitle_temp,
         int paymentLoanAccountID_temp,
         BigDecimal paymentAmount_temp,
         String paymentMethod_temp
     ) throws SQLException {
+        
+        paymentTitleValidator(paymentTitle_temp);
+        paymentLoanAccountIDValidator(paymentLoanAccountID_temp);
+        paymentAmountValidator(paymentAmount_temp);
+        paymentMethodValidator(paymentMethod_temp);
         
         int paymentID_temp = paymentDataManagement.insertPayment(
                 paymentTitle_temp,
@@ -42,18 +72,53 @@ public class PaymentsManagement {
         return paymentID_temp;
     }
 
-    public PaymentDetails getPaymentByID(int paymentID_temp) throws SQLException {
-
-        return paymentDataManagement.getPayment(paymentID_temp);
-    }
-
     public void deletePaymentDetails(int paymentID_temp) throws SQLException {
 
         paymentDataManagement.deletePayment(paymentID_temp);
     }
-
-    public HashMap<Integer, PaymentDetails> getAllPayments() throws SQLException {
-
-        return paymentDataManagement.getPaymentsDatabase();
+    
+    
+    // VALIDATOR METHODS ==================================================== //
+    private void paymentTitleValidator(String paymentTitle_temp) {
+    
+        if (paymentTitle_temp == null || paymentTitle_temp.isBlank()) {
+        
+            throw new IllegalArgumentException("Payment title cannot be empty.");
+        }
     }
+    
+    private void paymentLoanAccountIDValidator(int paymentLoanAccountID_temp) throws SQLException {
+    
+        if (paymentLoanAccountID_temp < 200001 && paymentLoanAccountID_temp > 299999) {
+        
+            throw new IllegalArgumentException("Invalid loan account ID.");
+        }
+        
+        if (!loanAccountManagement.getAllLoanAccountID().contains(paymentLoanAccountID_temp)) {
+        
+            throw new IllegalArgumentException("Loan ID doesn't exists.");
+        }
+    }
+    
+    private void paymentAmountValidator(BigDecimal paymentAmount_temp) {
+    
+        if (paymentAmount_temp.compareTo(BigDecimal.ZERO) <= 0) {
+        
+            throw new IllegalArgumentException("Amount inputted must be greater than zero.");
+        }
+    }
+    
+    private void paymentMethodValidator(String paymentMethod_temp) {
+    
+        if (paymentMethod_temp == null || paymentMethod_temp.isBlank()) {
+        
+            throw new IllegalArgumentException("Interest type cannot be blank.");
+        }
+        
+        if (!paymentMethod_temp.contains("cash") && !paymentMethod_temp.contains("bank") && !paymentMethod_temp.contains("check")) {
+        
+            throw new IllegalArgumentException("Chosen payment method is invalid.");
+        }
+    }
+    
 }
