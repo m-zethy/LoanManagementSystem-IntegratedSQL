@@ -113,14 +113,12 @@ public class LoanAccountManagement {
         int loanAccountBorrowerID_temp,
         BigDecimal loanAccountPrincipalAmount_temp,
         String loanAccountInterestType_temp,
-        BigDecimal loanAccountInterestRate_temp_percetage,
+        BigDecimal loanAccountInterestRate_temp,
         BigDecimal loanAccountTimeNumber_temp,
         String loanAccountTimeType_temp        
     ) throws SQLException {
                
         calculator = new LoanCalculator();
-        
-        BigDecimal loanAccountInterestRate_temp = loanAccountInterestRate_temp_percetage.divide(new BigDecimal("100"));
         
         BigDecimal loanAccountNumberInYears_temp = null;        
         if (loanAccountTimeType_temp.toLowerCase().trim().contains("week")) {

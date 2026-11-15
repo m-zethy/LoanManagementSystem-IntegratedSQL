@@ -209,7 +209,7 @@ public class LoanAccountPanel_New extends JPanel {
     
     
     // CREATE METHODS ======================================================== //
-    public void createAccount_temp(
+    public void createAccount(
         int loanAccountBorrowerID_temp,
         BigDecimal loanAccountPrincipalAmount_temp,
         String loanAccountInterestType_temp,

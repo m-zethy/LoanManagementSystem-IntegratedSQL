@@ -1,23 +1,32 @@
 package GUI;
 
+
+// IMPORT PACKAGES =========================================================== //
 import ManagementClasses.*;
 import DomainClasses.*;
 
+
+// IMPORT JAVA LIBRARY ======================================================= //
 import java.awt.*;
+import java.sql.SQLException;
+import java.time.LocalDate;
 import javax.swing.*;
 import javax.swing.event.*;
 import java.util.HashMap;
+import java.time.temporal.ChronoUnit;
 
+
+// MAIN CLASS ================================================================ //
 public class ExpandBorrower_New extends JPanel {
     
-    // Main sections
+    // MAIN VARIABLES ======================================================== //
     private JPanel headerPanel;
     private JPanel titlePanel;
     private JPanel searchPanel;
     private JPanel loanAccountListPanel;
     private JPanel footerPanel;
 
-    // Header components
+    
     private JLabel titleLabel;
     private JLabel genderAge;
     private JLabel address;
@@ -28,7 +37,6 @@ public class ExpandBorrower_New extends JPanel {
     private JLabel status;
     private JLabel date;
 
-    // Borrower list components
     private JScrollPane scrollPane;
 
     // Account count
@@ -39,13 +47,15 @@ public class ExpandBorrower_New extends JPanel {
     public BorrowerManagement borrowerManagement;
     public LoanAccountManagement loanAccountManagement;
     private LoanAccountCard selectedLoanAccountCard;
-
-    public ExpandBorrower_New(BorrowerCard card) {
+    
+    
+    // CONSTRUCTOR =========================================================== //
+    public ExpandBorrower_New(BorrowerCard card) throws SQLException {
         
         borrowerManagement = new BorrowerManagement();
         loanAccountManagement = new LoanAccountManagement();
         
-        borrower = borrowerManagement.getBorrowerByID(Integer.parseInt(card.getBorrowerCardID()));
+        borrower = borrowerManagement.getBorrower(card.getBorrowerCardID());
 
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
@@ -84,11 +94,13 @@ public class ExpandBorrower_New extends JPanel {
         titleLabel.setFont(new Font("Arial", Font.BOLD, 22));
         titleLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         
+        int borrowerAge = (int) ChronoUnit.YEARS.between(borrower.getBorrowerBirthday(), LocalDate.now());
+        
         if (borrower.getBorrowerGender() == 'M' || borrower.getBorrowerGender() == 'm') {
-            genderAge = new JLabel("Male (" + borrower.getBorrowerAge() + ")");
+            genderAge = new JLabel("Male (" + borrowerAge + ")");
             genderAge.setAlignmentX(Component.LEFT_ALIGNMENT);
         } else if (borrower.getBorrowerGender() == 'F' || borrower.getBorrowerGender() == 'f') {
-            genderAge = new JLabel("Female (" + borrower.getBorrowerAge() + ")");
+            genderAge = new JLabel("Female (" + borrowerAge + ")");
             genderAge.setAlignmentX(Component.LEFT_ALIGNMENT);
         }
         
