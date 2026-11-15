@@ -8,8 +8,10 @@ import DomainClasses.*;
 
 // IMPORT JAVA LIBRARY ======================================================= //
 import java.awt.*;
+import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import javax.swing.*;
 import javax.swing.event.*;
 import java.util.HashMap;
@@ -166,34 +168,22 @@ public class ExpandBorrower_New extends JPanel {
         footerPanel.add(addAccountButton, BorderLayout.EAST);
     }
 
-    private void initializeExistingLoans() {
+    private void initializeExistingLoans() throws SQLException {
 
-        HashMap<Integer, LoanAccountDetails> allLoanAccounts =
-            loanAccountManagement.getAllLoanAccounts();
+        HashMap<Integer, LoanAccountDetails> allLoanAccount = loanAccountManagement.getAllLoanAccounts();
 
-        if (allLoanAccounts == null) {
-            return;
-        }
-
-        for (LoanAccountDetails loanAccount : allLoanAccounts.values()) {
-
-            if (loanAccount == null) {
-                continue;
-            }
+        for (LoanAccountDetails loanAccount : allLoanAccount.values()) {
             
-            if (loanAccount.getLoanAccountBorrowerID() == borrower.getBorrowerID()) {
-                
-                String loanAccountID = String.valueOf(loanAccount.getLoanAccountID());
-                
-                addLoanAccountCard(
-                    loanAccountID,
-                    loanAccount.getLoanAccountPrincipalAmount(),
-                    String.valueOf(loanAccount.getLoanAccountDateOfStart()),
-                    String.valueOf(loanAccount.getLoanAccountBorrowerID()),
-                    loanAccount.getLoanAccountLoanStatus(),
-                    loanAccount.getLoanAccountFutureValue()
-                );
-            }
+            if (loanAccount == null) continue;
+
+            addLoanAccountCard(
+                loanAccount.getLoanAccountID(),
+                loanAccount.getLoanAccountPrincipalAmount(),
+                loanAccount.getLoanAccountDateOfcreation(),
+                loanAccount.getLoanAccountBorrowerID(),
+                loanAccount.getLoanAccountLoanStatus(),
+                loanAccount.getLoanAccountFutureValue()
+            );
         }
     }
 
@@ -207,19 +197,19 @@ public class ExpandBorrower_New extends JPanel {
     
     
     public void addLoanAccountCard(
-        String loanAccountID,
-        double principalAmount,
-        String date,
-        String borrowerID,
+        int loanAccountID,
+        BigDecimal principalAmount,
+        LocalDateTime date,
+        int borrowerID,
         String status,
-        double futureValue
+        BigDecimal futureValue
     ) {
 
         LoanAccountCard loanAccountCard = new LoanAccountCard(
             loanAccountID,
             principalAmount,
             date,
-            Integer.parseInt(borrowerID),
+            borrowerID,
             status,
             futureValue
         );
@@ -235,7 +225,6 @@ public class ExpandBorrower_New extends JPanel {
         loanAccountCard.setSelectionAction(() -> {
             selectLoanAccountCard(loanAccountCard);
         });
-        
     }
 
     // Updates the total number of borrower cards

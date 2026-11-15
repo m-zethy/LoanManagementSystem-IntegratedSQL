@@ -4,6 +4,7 @@ package GUI;
 // IMPORT JAVA LIBRARY ======================================================= //
 import java.awt.*;
 import java.awt.event.*;
+import java.sql.SQLException;
 import javax.swing.*;
 
 public class BorrowerCard extends JPanel {
@@ -135,10 +136,16 @@ public class BorrowerCard extends JPanel {
     
         expandButton.addActionListener(e -> {
             
-            ExpandBorrower_New expandedPanel = new ExpandBorrower_New(this);
+            try {
             
-            MainFrame_New.getTabbedPane().addTab(this.getBorrowerCardName() + " - B" + this.getBorrowerCardID(), expandedPanel);
-            MainFrame_New.getTabbedPane().setSelectedComponent(expandedPanel);
+                ExpandBorrower_New expandedPanel = new ExpandBorrower_New(this);
+            
+                MainFrame_New.getTabbedPane().addTab(this.getBorrowerCardName() + " - B" + this.getBorrowerCardID(), expandedPanel);
+                MainFrame_New.getTabbedPane().setSelectedComponent(expandedPanel);
+            } catch (SQLException ex) {
+            
+                ex.printStackTrace();
+            }
         });
     }
 
