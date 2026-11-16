@@ -185,7 +185,7 @@ public class DashboardPanel_New extends JPanel {
         );
 
         refreshStatistics();
-        refreshRecentPayments();
+
     }
 
     // ==========================================
@@ -227,18 +227,10 @@ public class DashboardPanel_New extends JPanel {
                 completedLoans++;
             }
 
-            totalPrincipal +=
-                loan.getLoanAccountPrincipalAmount();
 
-            totalFutureValue +=
-                loan.getLoanAccountFutureValue();
         }
 
-        double totalPayments =
-            paymentsManagement.getTotalPayments();
 
-        double outstandingBalance =
-            Math.max(0.0, totalFutureValue - totalPayments);
 
         // CREATE STATISTIC CARDS
 
@@ -287,23 +279,6 @@ public class DashboardPanel_New extends JPanel {
             )
         );
 
-        statisticsPanel.add(
-            createStatisticCard(
-                "Payments Collected",
-                currencyFormat.format(totalPayments),
-                "Total recorded payments",
-                new Color(41, 128, 185)
-            )
-        );
-
-        statisticsPanel.add(
-            createStatisticCard(
-                "Outstanding Balance",
-                currencyFormat.format(outstandingBalance),
-                "Remaining amount to collect",
-                new Color(192, 57, 43)
-            )
-        );
 
         statisticsPanel.revalidate();
         statisticsPanel.repaint();
@@ -378,55 +353,7 @@ public class DashboardPanel_New extends JPanel {
     // RECENT PAYMENT TRANSACTIONS
     // ==========================================
 
-    private void refreshRecentPayments() {
-
-        recentPaymentsPanel.removeAll();
-
-        ArrayList<PaymentDetails> payments =
-            paymentsManagement.getAllPayments();
-
-        // Sort newest payment IDs first
-        payments.sort(
-            Comparator.comparingInt(
-                PaymentDetails::getPaymentID
-            ).reversed()
-        );
-
-        if (payments.isEmpty()) {
-
-            JLabel emptyLabel = new JLabel(
-                "No payment transactions recorded yet."
-            );
-
-            emptyLabel.setBorder(
-                new EmptyBorder(20, 15, 20, 15)
-            );
-
-            recentPaymentsPanel.add(emptyLabel);
-
-        } else {
-
-            int displayedPayments = Math.min(
-                payments.size(), 5
-            );
-
-            for (int i = 0; i < displayedPayments; i++) {
-
-                PaymentDetails payment = payments.get(i);
-
-                recentPaymentsPanel.add(
-                    createRecentPaymentItem(payment)
-                );
-
-                recentPaymentsPanel.add(
-                    new JSeparator()
-                );
-            }
-        }
-
-        recentPaymentsPanel.revalidate();
-        recentPaymentsPanel.repaint();
-    }
+    
 
     // ==========================================
     // RECENT PAYMENT ITEM
@@ -452,13 +379,7 @@ public class DashboardPanel_New extends JPanel {
 
         detailsPanel.setOpaque(false);
 
-        JLabel lblBorrower = new JLabel(
-            payment.getPaymentBorrowerName()
-        );
 
-        lblBorrower.setFont(
-            new Font("Arial", Font.BOLD, 14)
-        );
 
         JLabel lblDetails = new JLabel(
             "Payment ID: " + payment.getPaymentID()
@@ -471,9 +392,7 @@ public class DashboardPanel_New extends JPanel {
 
         lblDetails.setForeground(Color.GRAY);
 
-        JLabel lblDate = new JLabel(
-            String.valueOf(payment.getPaymentDate())
-        );
+ 
 
         lblDate.setFont(
             new Font("Arial", Font.PLAIN, 11)
@@ -481,7 +400,7 @@ public class DashboardPanel_New extends JPanel {
 
         lblDate.setForeground(Color.GRAY);
 
-        detailsPanel.add(lblBorrower);
+
         detailsPanel.add(Box.createVerticalStrut(5));
         detailsPanel.add(lblDetails);
         detailsPanel.add(Box.createVerticalStrut(3));

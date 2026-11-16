@@ -7,6 +7,7 @@ import java.awt.event.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import javax.swing.*;
+import java.sql.SQLException;
 
 public class LoanAccountCard extends JPanel {
 
@@ -43,7 +44,7 @@ public class LoanAccountCard extends JPanel {
         int borrowerID,
         String status,
         BigDecimal futureValue
-    ) {
+    ) throws SQLException {
 
         this.loanAccountID = loanAccountID;
         this.principalAmount = principalAmount;
@@ -137,11 +138,16 @@ public class LoanAccountCard extends JPanel {
         actionPanel.add(expandButton);
     }
     
-    private void initializeEvents() {
+    private void initializeEvents() throws SQLException {
     
         expandButton.addActionListener(e -> {
             
-            ExpandLoanAccount_New expandedPanel = new ExpandLoanAccount_New(new PaymentsManagement(), new LoanAccountManagement(), this);
+            ExpandLoanAccount_New_New expandedPanel = null;
+            try {
+                expandedPanel = new ExpandLoanAccount_New_New(this);
+            } catch (SQLException ex) {
+                System.getLogger(LoanAccountCard.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+            }
             
             MainFrame_New.getTabbedPane().addTab("L" + this.getLoanAccountCardID(), expandedPanel);
             MainFrame_New.getTabbedPane().setSelectedComponent(expandedPanel);

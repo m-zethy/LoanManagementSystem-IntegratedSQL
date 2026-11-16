@@ -7,6 +7,7 @@ import javax.swing.JTabbedPane;
 
 import ManagementClasses.*;
 import java.awt.Window;
+import java.sql.SQLException;
 import javax.swing.SwingUtilities;
 
 public class MainFrame_New extends JFrame {
@@ -56,32 +57,34 @@ public class MainFrame_New extends JFrame {
 
     private void addComponents() {
 
-        tabbedPane.addTab(
-            "Dashboard",
-            new DashboardPanel_New(
-                borrowerManagement,
-                loanAccountManagement,
-                paymentsManagement
-            )
-        );
+        try {
+        
+            tabbedPane.addTab(
+                "Dashboard",
+                new DashboardPanel_New(
+                    borrowerManagement,
+                    loanAccountManagement,
+                    paymentsManagement
+                )
+            );
 
-        tabbedPane.addTab(
-            "Loan Accounts",
-            new LoanAccountPanel_New()
-        );
+            tabbedPane.addTab(
+                "Loan Accounts",
+                new LoanAccountPanel_New()
+            );
 
-        tabbedPane.addTab(
-            "Borrower Accounts",
-            new BorrowerAccountPanel_New()
-        );
+            tabbedPane.addTab(
+                "Borrower Accounts",
+                new BorrowerAccountPanel_New()
+            );
 
-        tabbedPane.addTab(
-            "Payment Transactions",
-            new PaymentsPanel_New(
-                paymentsManagement,
-                loanAccountManagement
-            )
-        );
+            tabbedPane.addTab(
+                "Payment Transactions",
+                new PaymentsPanel_New_New()
+            );
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
 
         add(tabbedPane);
     }

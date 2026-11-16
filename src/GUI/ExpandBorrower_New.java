@@ -85,10 +85,7 @@ public class ExpandBorrower_New extends JPanel {
         searchPanel.setLayout(new BoxLayout(searchPanel, BoxLayout.Y_AXIS));
 
         loanAccountListPanel = new JPanel();
-
-        loanAccountListPanel.setLayout(
-            new BoxLayout(loanAccountListPanel, BoxLayout.Y_AXIS)
-        );
+        loanAccountListPanel.setLayout(new BoxLayout(loanAccountListPanel, BoxLayout.Y_AXIS));
 
         footerPanel = new JPanel(new BorderLayout(10, 10));
         
