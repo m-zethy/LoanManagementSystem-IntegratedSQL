@@ -161,7 +161,7 @@ public class BorrowerManagement {
             throw new IllegalArgumentException("Borrower phone number cannot be empty.");
         }
         
-        if (borrowerPhoneNo_temp.trim().matches("[0-9+()\\-\\s]+")) {
+        if (!borrowerPhoneNo_temp.trim().matches("[0-9+()\\-\\s]+")) {
         
             throw new IllegalArgumentException("Phone number contains invalid characters.");
         }

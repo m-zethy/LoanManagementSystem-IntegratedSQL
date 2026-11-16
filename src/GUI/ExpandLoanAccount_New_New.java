@@ -168,13 +168,16 @@ public class ExpandLoanAccount_New_New extends JPanel {
 
             if (payment == null) continue;
 
-            addPaymentCard(
-                payment.getPaymentID(),
-                payment.getPaymentTitle(),
-                payment.getPaymentLoanAccountID(),
-                payment.getPaymentAmount(),
-                payment.getPaymentDateOfCreation()
-            );
+            if (payment.getPaymentLoanAccountID() == loanAccount.getLoanAccountID()) {
+            
+                addPaymentCard(
+                    payment.getPaymentID(),
+                    payment.getPaymentTitle(),
+                    payment.getPaymentLoanAccountID(),
+                    payment.getPaymentAmount(),
+                    payment.getPaymentDateOfCreation()
+                );
+            }
         }
     }
 

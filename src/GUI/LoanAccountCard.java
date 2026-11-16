@@ -63,7 +63,7 @@ public class LoanAccountCard extends JPanel {
         );
 
         setMaximumSize(
-            new Dimension(Integer.MAX_VALUE, 110)
+            new Dimension(Integer.MAX_VALUE, 150)
         );
 
         initializeComponents();
@@ -107,7 +107,7 @@ public class LoanAccountCard extends JPanel {
         );
 
         borrowerIDLabel = new JLabel(
-            "Borrower ID: " + borrowerID
+            "Borrower ID: B" + borrowerID
         );
 
         statusLabel = new JLabel(

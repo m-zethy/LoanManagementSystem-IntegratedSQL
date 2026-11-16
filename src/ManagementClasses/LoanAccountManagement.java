@@ -131,8 +131,8 @@ public class LoanAccountManagement {
     public int createLoanAccount(
         int loanAccountBorrowerID_temp,
         BigDecimal loanAccountPrincipalAmount_temp,
-        String loanAccountInterestType_temp,
-        BigDecimal loanAccountInterestRate_temp,
+        String loanAccountInterestType_temp_parameter,
+        BigDecimal loanAccountInterestRate_temp_parameter,
         BigDecimal loanAccountTimeNumber_temp,
         String loanAccountTimeType_temp        
     ) throws SQLException {
@@ -155,28 +155,35 @@ public class LoanAccountManagement {
             loanAccountNumberInYears_temp = loanAccountTimeNumber_temp;
         } else throw new IllegalArgumentException("Invalid time unit.");
         
+        BigDecimal loanAccountInterestRate_temp = loanAccountInterestRate_temp_parameter.divide(new BigDecimal("100"));
+        
         loanAccountBorrowerIDValidator(loanAccountBorrowerID_temp);
         loanAccountPrincipalAmountValidator(loanAccountPrincipalAmount_temp);
-        loanAccountInterestTypeValidator(loanAccountInterestType_temp);
+        loanAccountInterestTypeValidator(loanAccountInterestType_temp_parameter);
         loanAccountInterestRateValidator(loanAccountInterestRate_temp);
         loanAccountTimeNumberValidator(loanAccountTimeNumber_temp);
         loanAccountTimeTypeValidator(loanAccountTimeType_temp);
         
-        BigDecimal loanAccountOutstandingBalance = null;
-        if (loanAccountInterestType_temp.toLowerCase().contains("simple")) {
+        BigDecimal loanAccountOutstandingBalance;
+        String loanAccountInterestType_temp;
+        if (loanAccountInterestType_temp_parameter.toLowerCase().contains("simple")) {
         
-            calculator.calculateSimpleInterestFV(
+            loanAccountOutstandingBalance = calculator.calculateSimpleInterestFV(
                     loanAccountPrincipalAmount_temp, 
                     loanAccountInterestRate_temp, 
                     loanAccountNumberInYears_temp
             );
-        } else if (loanAccountInterestType_temp.toLowerCase().contains("compound")) {
+            
+            loanAccountInterestType_temp = "SIMPLE";
+        } else if (loanAccountInterestType_temp_parameter.toLowerCase().contains("compound")) {
         
-            calculator.calculateCompoundInterestFV(
+            loanAccountOutstandingBalance = calculator.calculateCompoundInterestFV(
                     loanAccountPrincipalAmount_temp, 
                     loanAccountInterestRate_temp, 
                     loanAccountNumberInYears_temp
             );
+            
+            loanAccountInterestType_temp = "COMPOUND";
         } else throw new IllegalArgumentException("Interest type is not under option.");
         
         int loanAccountID_temp = loanAccountDataManagement.insertLoanAccount(
@@ -233,7 +240,7 @@ public class LoanAccountManagement {
             throw new IllegalArgumentException("Interest type cannot be blank.");
         }
         
-        if (!loanAccountInterestType_temp.contains("simple") && !loanAccountInterestType_temp.contains("compound")) {
+        if (!loanAccountInterestType_temp.toLowerCase().contains("simple") && !loanAccountInterestType_temp.toLowerCase().contains("compound")) {
         
             throw new IllegalArgumentException("Chosen interest type is invalid.");
         }
@@ -262,7 +269,10 @@ public class LoanAccountManagement {
             throw new IllegalArgumentException("Interest type cannot be blank.");
         }
         
-        if (!loanAccountTimeType_temp.contains("year") && !loanAccountTimeType_temp.contains("month") && !loanAccountTimeType_temp.contains("month")) {
+        if (!loanAccountTimeType_temp.toLowerCase().contains("year") && 
+                !loanAccountTimeType_temp.toLowerCase().contains("month") && 
+                !loanAccountTimeType_temp.toLowerCase().contains("week")
+        ) {
         
             throw new IllegalArgumentException("Chosen time unit is invalid.");
         }

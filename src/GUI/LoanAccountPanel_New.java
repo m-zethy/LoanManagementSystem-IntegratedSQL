@@ -245,7 +245,7 @@ public class LoanAccountPanel_New extends JPanel {
         int borrowerID,
         String status,
         BigDecimal futureValue
-    ) {
+    ) throws SQLException {
 
         LoanAccountCard loanAccountCard = new LoanAccountCard(
             loanAccountID,

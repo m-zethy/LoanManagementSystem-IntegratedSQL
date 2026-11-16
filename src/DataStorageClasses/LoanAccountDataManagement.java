@@ -60,7 +60,7 @@ public class LoanAccountDataManagement {
                 
                 String loanAccountStatus = result.getString("loanAccountStatus");
                 
-                Timestamp sqlLoanAccountDateOfUpdate = result.getTimestamp("loanAccountDateOfUpdate");
+                Timestamp sqlLoanAccountDateOfUpdate = result.getTimestamp("loanAccountLatestUpdate");
                 LocalDateTime loanAccountDateOfUpdate = sqlLoanAccountDateOfUpdate.toLocalDateTime();
                 
                 BigDecimal loanAccountOutstandingBalance = result.getBigDecimal("loanAccountOutstandingBalance");
@@ -118,7 +118,7 @@ public class LoanAccountDataManagement {
 
                 String loanAccountStatus = result.getString("loanAccountStatus");
 
-                Timestamp sqlLoanAccountDateOfUpdate = result.getTimestamp("loanAccountDateOfUpdate");
+                Timestamp sqlLoanAccountDateOfUpdate = result.getTimestamp("loanAccountLatestUpdate");
                 LocalDateTime loanAccountDateOfUpdate = sqlLoanAccountDateOfUpdate.toLocalDateTime();
 
                 BigDecimal loanAccountOutstandingBalance = result.getBigDecimal("loanAccountOutstandingBalance");

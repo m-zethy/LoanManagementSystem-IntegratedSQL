@@ -232,6 +232,13 @@ public class AddBorrowerPanel_New extends JPanel {
             String address = txtAddress.getText().trim();
             String phoneNo = txtPhoneNo.getText().trim();
             String emailAddress = txtEmailAddress.getText().trim();
+            
+            System.out.println(name);
+            System.out.println(birthday);
+            System.out.println(gender);
+            System.out.println(address);
+            System.out.println(phoneNo);
+            System.out.println(emailAddress);
 
             // Create account
             borrowerAccountPanel.createAccount_temp(

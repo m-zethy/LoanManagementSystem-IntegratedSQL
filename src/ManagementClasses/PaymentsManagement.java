@@ -50,7 +50,7 @@ public class PaymentsManagement {
         return paymentDataManagement.getPayment(paymentID_temp);
     }
     
-    public ArrayList<String> getPaymentAllLoanAccountIDAndBorrowerID() throws SQLException {
+        public ArrayList<String> getPaymentAllLoanAccountIDAndBorrowerID() throws SQLException {
     
         ArrayList<String> listContainer = new ArrayList<>();
         HashMap<Integer, LoanAccountDetails> loanAccountContainer = loanAccountManagement.getAllLoanAccounts();
@@ -133,7 +133,10 @@ public class PaymentsManagement {
             throw new IllegalArgumentException("Interest type cannot be blank.");
         }
         
-        if (!paymentMethod_temp.contains("cash") && !paymentMethod_temp.contains("bank") && !paymentMethod_temp.contains("check")) {
+        if (!paymentMethod_temp.toLowerCase().contains("cash") && 
+                !paymentMethod_temp.toLowerCase().contains("bank") && 
+                !paymentMethod_temp.toLowerCase().contains("check")
+        ) {
         
             throw new IllegalArgumentException("Chosen payment method is invalid.");
         }

@@ -8,6 +8,7 @@ import ManagementClasses.LoanAccountManagement;
 // IMPORT JAVA LIBRARY ======================================================= //
 import java.awt.*;
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -23,14 +24,15 @@ public class AddLoanAccountPanel_New extends JPanel {
     // MAIN VARIBLES ========================================================= //
     private LoanAccountManagement loanAccountManagement;
     private LoanAccountPanel_New loanAccountPanel;
-    private DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyy-MM-dd");
     
+    /*
     NumberFormat currencyFormat = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("en-PH"));
     NumberFormatter currencyFormatter = new NumberFormatter(currencyFormat);
     
     NumberFormat percentFormat = NumberFormat.getPercentInstance(Locale.US);
     NumberFormatter percentFormatter = new NumberFormatter(percentFormat);
-    
+    */
+
     private JPanel headerPanel;
     private JPanel loanDetailsPanel;
     private JPanel footerPanel;
@@ -51,9 +53,9 @@ public class AddLoanAccountPanel_New extends JPanel {
     private JLabel time;
 
     private JComboBox<String> cboBorrower;
-    private JFormattedTextField txtPrincipalAmount;
+    private JTextField txtPrincipalAmount;
     private JComboBox<String> cboInterestType;
-    private JFormattedTextField txtInterestRate;
+    private JTextField txtInterestRate;
     private JTextField txtTime;
     private JComboBox<String> cboTimeUnit;
 
@@ -117,9 +119,9 @@ public class AddLoanAccountPanel_New extends JPanel {
             cboBorrower.addItem(borrower);
         }
 
-        txtPrincipalAmount = new JFormattedTextField(currencyFormatter);
+        txtPrincipalAmount = new JTextField(25);
         cboInterestType = new JComboBox<>(new String[]{"", "Simple Interest", "Compound Interest"});
-        txtInterestRate = new JFormattedTextField(percentFormatter);
+        txtInterestRate = new JTextField(25);
         txtTime = new JTextField(10);
         cboTimeUnit = new JComboBox<>(new String[]{"", "Months", "Weeks", "Years"});
 
@@ -145,7 +147,7 @@ public class AddLoanAccountPanel_New extends JPanel {
         cancelCreation = new JButton("Cancel");
         
         // FORMATTERS -------------------------------------------------------- //
-        currencyFormatter.setValueClass(BigDecimal.class);
+        /*currencyFormatter.setValueClass(BigDecimal.class);
         currencyFormatter.setAllowsInvalid(true);
         currencyFormatter.setCommitsOnValidEdit(true);
         
@@ -154,7 +156,7 @@ public class AddLoanAccountPanel_New extends JPanel {
         
         percentFormatter.setValueClass(BigDecimal.class);
         percentFormatter.setAllowsInvalid(true);
-        percentFormatter.setCommitsOnValidEdit(true);
+        percentFormatter.setCommitsOnValidEdit(true);*/
     }
 
     private JPanel createInputRow(JLabel label, JComponent input) {
@@ -231,18 +233,18 @@ public class AddLoanAccountPanel_New extends JPanel {
 
             try {
                 
-                txtPrincipalAmount.commitEdit();
-                txtInterestRate.commitEdit();
+                /*txtPrincipalAmount.commitEdit();
+                txtInterestRate.commitEdit();*/
                 
                 String selectedBorrower = String.valueOf(cboBorrower.getSelectedItem());
                 String[] borrowerDetails = selectedBorrower.split("\\s*-\\s*", 2);
                 int borrowerID = Integer.parseInt(borrowerDetails[0].trim().substring(1));
 
-                BigDecimal principalAmount = (BigDecimal) txtPrincipalAmount.getValue();
+                BigDecimal principalAmount = new BigDecimal(txtPrincipalAmount.getText());
                 
                 String selectedInterestType = String.valueOf(cboInterestType.getSelectedItem());
 
-                BigDecimal interestRate = (BigDecimal) txtInterestRate.getValue();
+                BigDecimal interestRate = new BigDecimal(txtInterestRate.getText());
 
                 BigDecimal time = new BigDecimal(txtTime.getText());
 
@@ -274,7 +276,7 @@ public class AddLoanAccountPanel_New extends JPanel {
                     JOptionPane.ERROR_MESSAGE
                 );
 
-            } catch (java.text.ParseException ex) {
+            } /*catch (java.text.ParseException ex) {
 
                 JOptionPane.showMessageDialog(
                     this,
@@ -283,7 +285,7 @@ public class AddLoanAccountPanel_New extends JPanel {
                     JOptionPane.ERROR_MESSAGE
                 );
 
-            } catch (IllegalArgumentException ex) {
+            }*/ catch (IllegalArgumentException ex) {
 
                 JOptionPane.showMessageDialog(
                     this,

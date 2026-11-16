@@ -173,14 +173,17 @@ public class ExpandBorrower_New extends JPanel {
             
             if (loanAccount == null) continue;
 
-            addLoanAccountCard(
-                loanAccount.getLoanAccountID(),
-                loanAccount.getLoanAccountPrincipalAmount(),
-                loanAccount.getLoanAccountDateOfcreation(),
-                loanAccount.getLoanAccountBorrowerID(),
-                loanAccount.getLoanAccountLoanStatus(),
-                loanAccount.getLoanAccountFutureValue()
-            );
+            if (loanAccount.getLoanAccountBorrowerID() == borrower.getBorrowerID()) {
+            
+                addLoanAccountCard(
+                    loanAccount.getLoanAccountID(),
+                    loanAccount.getLoanAccountPrincipalAmount(),
+                    loanAccount.getLoanAccountDateOfcreation(),
+                    loanAccount.getLoanAccountBorrowerID(),
+                    loanAccount.getLoanAccountLoanStatus(),
+                    loanAccount.getLoanAccountFutureValue()
+                );
+            }
         }
     }
 
@@ -200,7 +203,7 @@ public class ExpandBorrower_New extends JPanel {
         int borrowerID,
         String status,
         BigDecimal futureValue
-    ) {
+    ) throws SQLException {
 
         LoanAccountCard loanAccountCard = new LoanAccountCard(
             loanAccountID,

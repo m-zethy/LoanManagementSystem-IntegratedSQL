@@ -98,7 +98,7 @@ public class BorrowerCard extends JPanel {
             new Font("Arial", Font.BOLD, 16)
         );
 
-        idLabel = new JLabel("ID: " + borrowerID);
+        idLabel = new JLabel("ID: B" + borrowerID);
 
         contactLabel = new JLabel(
             "Contact: " + contactNumber
