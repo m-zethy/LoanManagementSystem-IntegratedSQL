@@ -14,14 +14,13 @@ import javax.swing.*;
 import javax.swing.event.*;
 import java.time.LocalDateTime;
 import java.util.HashMap;
-import java.util.ArrayList;
 
 
 // MAIN CLASS ================================================================ //
 public class LoanAccountPanel_New extends JPanel {
     
     // MAIN VARIABLES ======================================================== //
-    private ArrayList<LoanAccountCard> allLoanAccountCards;
+    private HashMap<Integer, LoanAccountCard> allLoanAccountCards;
     
     private JPanel headerPanel;
     private JPanel titlePanel;
@@ -45,7 +44,7 @@ public class LoanAccountPanel_New extends JPanel {
     public LoanAccountPanel_New() throws SQLException {
 
         loanAccountManagement = new LoanAccountManagement();
-        allLoanAccountCards = new ArrayList<>();
+        allLoanAccountCards = new HashMap<>();
 
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
@@ -177,7 +176,7 @@ public class LoanAccountPanel_New extends JPanel {
         );
     }
     
-    private void searchLoanAccount() {
+    private void searchLoanAccount() {  
     
         String searchText = searchField.getText().trim().toLowerCase();
 
@@ -185,14 +184,14 @@ public class LoanAccountPanel_New extends JPanel {
 
         if (searchText.isBlank()) {
             
-            for (LoanAccountCard card : allLoanAccountCards) {
+            for (LoanAccountCard card : allLoanAccountCards.values()) {
                 
                 loanAccountListPanel.add(card);
                 loanAccountListPanel.add(Box.createVerticalStrut(10));
             }
         } else {
 
-            for (LoanAccountCard card : allLoanAccountCards) {
+            for (LoanAccountCard card : allLoanAccountCards.values()) {
 
                 if (String.valueOf(card.getLoanAccountCardID()).trim().toLowerCase().contains(searchText) ||
                     card.getLoanAccountCardBorrowerID().trim().toLowerCase().contains(searchText)) {
@@ -268,7 +267,7 @@ public class LoanAccountPanel_New extends JPanel {
             selectLoanAccountCard(loanAccountCard);
         });
         
-        allLoanAccountCards.add(loanAccountCard);
+        allLoanAccountCards.put(loanAccountID, loanAccountCard);
     }
 
     

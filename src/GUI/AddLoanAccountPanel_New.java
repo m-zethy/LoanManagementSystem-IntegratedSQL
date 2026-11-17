@@ -302,6 +302,13 @@ public class AddLoanAccountPanel_New extends JPanel {
                     JOptionPane.ERROR_MESSAGE
                 );
             }
+            
+            Window window =
+                SwingUtilities.getWindowAncestor(this);
+
+            if (window != null) {
+                window.dispose();
+            }
         });
 
         cancelCreation.addActionListener(e -> {

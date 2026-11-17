@@ -10,7 +10,6 @@ import java.awt.*;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.text.ParseException;
-import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
 
@@ -175,7 +174,7 @@ public class AddPaymentsPanel_New_New extends JPanel {
 
         createAccount.addActionListener(e -> {
             try {
-                createBorrower();
+                createPayment();
             } catch (SQLException ex) {
                 ex.printStackTrace();
             }
@@ -186,7 +185,7 @@ public class AddPaymentsPanel_New_New extends JPanel {
 
     
     // CREATE & CLOSE METHODS ================================================ //
-    private void createBorrower() throws SQLException {
+    private void createPayment() throws SQLException {
         
         String paymentTitle = txtTitle.getText();
         int paymentLoanAccountID = Integer.parseInt(String.valueOf(cboLoanAccountID.getSelectedItem()).split("-")[0].trim().substring(1));

@@ -11,7 +11,6 @@ import java.awt.*;
 import javax.swing.*;
 import javax.swing.event.*;
 import java.util.HashMap;
-import java.util.ArrayList;
 import java.time.LocalDate;
 import java.sql.SQLException;
 
@@ -20,7 +19,7 @@ import java.sql.SQLException;
 public class BorrowerAccountPanel_New extends JPanel {
     
     // MAIN VARIABLES ======================================================== //
-    private ArrayList<BorrowerCard> allBorrowerCards;
+    private HashMap<Integer, BorrowerCard> allBorrowerCards;
     
     private JPanel headerPanel;
     private JPanel titlePanel;
@@ -44,7 +43,7 @@ public class BorrowerAccountPanel_New extends JPanel {
     public BorrowerAccountPanel_New() throws SQLException {
 
         borrowerManagement = new BorrowerManagement();
-        allBorrowerCards = new ArrayList<>();
+        allBorrowerCards = new HashMap<>();
 
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
@@ -194,14 +193,14 @@ public class BorrowerAccountPanel_New extends JPanel {
 
         if (searchText.isBlank()) {
 
-            for (BorrowerCard card : allBorrowerCards) {
+            for (BorrowerCard card : allBorrowerCards.values()) {
                 
                 borrowerListPanel.add(card);
                 borrowerListPanel.add(Box.createVerticalStrut(10));
             }
         } else {
 
-            for (BorrowerCard card : allBorrowerCards) {
+            for (BorrowerCard card : allBorrowerCards.values()) {
 
                 if (String.valueOf(card.getBorrowerCardID()).trim().toLowerCase().contains(searchText) ||
                     card.getBorrowerCardName().trim().toLowerCase().contains(searchText)) {
@@ -278,7 +277,7 @@ public class BorrowerAccountPanel_New extends JPanel {
             selectBorrowerCard(borrowerCard);
         });
         
-        allBorrowerCards.add(borrowerCard);
+        allBorrowerCards.put(borrowerID, borrowerCard);
     }
 
 

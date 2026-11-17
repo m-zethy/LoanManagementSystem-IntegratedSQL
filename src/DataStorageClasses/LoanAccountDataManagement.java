@@ -242,8 +242,7 @@ public class LoanAccountDataManagement {
                 "loanAccountPrincipalAmount",
                 "loanAccountInterestType",
                 "loanAccountInterestRate",
-                "loanAccountNumberInYears",
-                "loanAccountStatus"
+                "loanAccountNumberInYears"
         ).contains(loanAccountField_temp)) {
         
             throw new IllegalArgumentException("Invalid loan account field.");
@@ -395,7 +394,7 @@ public class LoanAccountDataManagement {
         String sql_1 = """
                        UPDATE loanAccounts
                        SET loanAccountStatus = ?
-                       WHERE borrowerID = ?
+                       WHERE loanAccountID = ?
                        """;
         
         try (Connection connection = DatabaseConnection.getConnection()) {
@@ -437,6 +436,50 @@ public class LoanAccountDataManagement {
                     if (rowsAffected == 0) {
                     
                         throw new SQLException("Failed to update loan account status.");
+                    }
+                }
+                
+                connection.commit();
+            } catch (SQLException | RuntimeException e) {
+            
+                try {
+                
+                    connection.rollback();
+                    
+                } catch (SQLException rollBackError) {
+                
+                    e.addSuppressed(rollBackError);
+                }
+                
+                throw e;
+            }
+        }
+    }
+    
+    public void updateLoanAccountOutstandingBalance(int loanAccountID_temp, BigDecimal newLoanAccountOutstandingBalance_temp) throws SQLException {
+        
+        String sql_1 = """
+                       UPDATE loanAccounts
+                       SET loanAccountOutstandingBalance = ?
+                       WHERE loanAccountID = ?
+                       """;
+        
+        try (Connection connection = DatabaseConnection.getConnection()) {
+        
+            connection.setAutoCommit(false);
+            
+            try {
+                
+                try (PreparedStatement pstmt = connection.prepareStatement(sql_1)) {
+                
+                    pstmt.setInt(2, loanAccountID_temp);
+                    pstmt.setBigDecimal(1, newLoanAccountOutstandingBalance_temp);
+                    
+                    int rowsAffected = pstmt.executeUpdate();
+                
+                    if (rowsAffected == 0) {
+                    
+                        throw new SQLException("Failed to update loan account outstanding balance.");
                     }
                 }
                 
