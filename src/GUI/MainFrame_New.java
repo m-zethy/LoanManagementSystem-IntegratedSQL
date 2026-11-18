@@ -18,6 +18,11 @@ public class MainFrame_New extends JFrame {
     private BorrowerManagement borrowerManagement;
     private LoanAccountManagement loanAccountManagement;
     private PaymentsManagement paymentsManagement;
+    
+    //Panel (GUI) Classes
+    private static BorrowerAccountPanel_New borrowerAccountPanel;
+    private static LoanAccountPanel_New loanAccountPanel;
+    private static PaymentsPanel_New_New paymentsPanel;
 
     public MainFrame_New() {
 
@@ -31,9 +36,7 @@ public class MainFrame_New extends JFrame {
     private void initializeManagementClasses() {
 
         borrowerManagement = new BorrowerManagement();
-
         loanAccountManagement = new LoanAccountManagement();
-
         paymentsManagement = new PaymentsManagement();
     }
 
@@ -67,20 +70,26 @@ public class MainFrame_New extends JFrame {
                     paymentsManagement
                 )
             );
-
+            
+            loanAccountPanel = new LoanAccountPanel_New();
+            
             tabbedPane.addTab(
                 "Loan Accounts",
-                new LoanAccountPanel_New()
+                loanAccountPanel
             );
-
+            
+            borrowerAccountPanel = new BorrowerAccountPanel_New();
+            
             tabbedPane.addTab(
                 "Borrower Accounts",
-                new BorrowerAccountPanel_New()
+                borrowerAccountPanel
             );
-
+            
+            paymentsPanel = new PaymentsPanel_New_New();
+            
             tabbedPane.addTab(
                 "Payment Transactions",
-                new PaymentsPanel_New_New()
+                paymentsPanel
             );
         } catch (SQLException e) {
             e.printStackTrace();
@@ -92,6 +101,21 @@ public class MainFrame_New extends JFrame {
     public static JTabbedPane getTabbedPane() {
         
         return tabbedPane;
+    }
+    
+    public static BorrowerAccountPanel_New getBorrowerAccountPanel() {
+    
+        return borrowerAccountPanel;
+    }
+    
+    public static LoanAccountPanel_New getLoanAccountPanel() {
+    
+        return loanAccountPanel;
+    }
+    
+    public static PaymentsPanel_New_New getPaymentPanel() {
+    
+        return paymentsPanel;
     }
     
 }

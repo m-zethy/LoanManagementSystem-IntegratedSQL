@@ -111,7 +111,7 @@ public class ExpandLoanAccount_New_New extends JPanel {
         futureValue.setFont(new Font("Arial", Font.BOLD, 22));
         futureValue.setAlignmentX(Component.RIGHT_ALIGNMENT);
                 
-        outStandingBalance = new JLabel("Remaining Balance: " + loanAccount.getLoanAccountOutstandingBalance());
+        outStandingBalance = new JLabel("Remaining Balance: " + loanAccountManagement.getLoanAccountCurrentOutandingBalance(loanAccount.getLoanAccountID()));
         outStandingBalance.setAlignmentX(Component.RIGHT_ALIGNMENT);
         
         status = new JLabel("Status: " + loanAccount.getLoanAccountLoanStatus());

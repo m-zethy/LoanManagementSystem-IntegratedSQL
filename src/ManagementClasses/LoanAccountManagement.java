@@ -2,10 +2,12 @@ package ManagementClasses;
 
 
 // IMPORT PACKAGES =========================================================== //
+import GUI.LoanAccountPanel_New;
 import DomainClasses.BorrowerDetails;
 import DomainClasses.LoanAccountDetails;
 import DataStorageClasses.BorrowerDataManagement;
 import DataStorageClasses.LoanAccountDataManagement;
+import GUI.MainFrame_New;
 
 
 // IMPORT JAVA LIBRARY ======================================================= //
@@ -23,10 +25,11 @@ public class LoanAccountManagement {
 
     
     // MAIN VARIABLES ======================================================== //
-    private static BorrowerDataManagement borrowerDataManagement;
-    private static BorrowerManagement borrowerManagement;
-    private static LoanAccountDataManagement loanAccountDataManagement;
-    private static LoanCalculator calculator;
+    private final BorrowerDataManagement borrowerDataManagement;
+    private final BorrowerManagement borrowerManagement;
+    private final LoanAccountDataManagement loanAccountDataManagement;
+    private PaymentsManagement paymentsManagement;
+    private LoanCalculator calculator;
     
     
     // CONSTRUCTOR =========================================================== //
@@ -47,6 +50,18 @@ public class LoanAccountManagement {
     public LoanAccountDetails getLoanAccount(int loanAccountID_temp) throws SQLException {
 
         return loanAccountDataManagement.getLoanAccount(loanAccountID_temp);
+    }
+    
+    public BigDecimal getLoanAccountCurrentOutandingBalance(int loanAccountID_temp) throws SQLException {
+        
+        paymentsManagement = new PaymentsManagement();
+        
+        BigDecimal futureValue = getLoanAccountFutureValue(loanAccountID_temp);
+        BigDecimal paymentSum = paymentsManagement.getPaymentSum(loanAccountID_temp);
+        
+        if (paymentSum == null) return futureValue;
+        
+        return futureValue.subtract(paymentSum);
     }
     
     public ArrayList<String> getLoanAccountAllBorrowerIDAndNames() throws SQLException {
@@ -164,25 +179,12 @@ public class LoanAccountManagement {
         loanAccountTimeNumberValidator(loanAccountTimeNumber_temp);
         loanAccountTimeTypeValidator(loanAccountTimeType_temp);
         
-        BigDecimal loanAccountOutstandingBalance;
         String loanAccountInterestType_temp;
         if (loanAccountInterestType_temp_parameter.toLowerCase().contains("simple")) {
         
-            loanAccountOutstandingBalance = calculator.calculateSimpleInterestFV(
-                    loanAccountPrincipalAmount_temp, 
-                    loanAccountInterestRate_temp, 
-                    loanAccountNumberInYears_temp
-            );
-            
             loanAccountInterestType_temp = "SIMPLE";
         } else if (loanAccountInterestType_temp_parameter.toLowerCase().contains("compound")) {
         
-            loanAccountOutstandingBalance = calculator.calculateCompoundInterestFV(
-                    loanAccountPrincipalAmount_temp, 
-                    loanAccountInterestRate_temp, 
-                    loanAccountNumberInYears_temp
-            );
-            
             loanAccountInterestType_temp = "COMPOUND";
         } else throw new IllegalArgumentException("Interest type is not under option.");
         
@@ -191,8 +193,7 @@ public class LoanAccountManagement {
                 loanAccountPrincipalAmount_temp, 
                 loanAccountInterestType_temp, 
                 loanAccountInterestRate_temp, 
-                loanAccountNumberInYears_temp,
-                loanAccountOutstandingBalance
+                loanAccountNumberInYears_temp
         );
 
         return loanAccountID_temp;
@@ -210,8 +211,15 @@ public class LoanAccountManagement {
         loanAccountDataManagement.updateLoanAccountStatus(loanAccountID_temp, newLoanAccountStatus, "SYSTEM");
     }
     
+    public void updateLoanAccountOutstandingBalance(int loanAccountID_temp) throws SQLException {
     
-    // VALIDATOR METHODS ===================================================== //
+        BigDecimal newLoanAccountOutstandingBalance = getLoanAccountCurrentOutandingBalance(loanAccountID_temp);
+        
+        MainFrame_New.getLoanAccountPanel().updateLoanAccountCardOutstandingBalance(loanAccountID_temp, newLoanAccountOutstandingBalance);
+    }
+    
+    
+    // VALIDATOR (HELPER) METHODS ============================================ //
     private void loanAccountBorrowerIDValidator(int loanAccountBorrowerID_temp) throws SQLException {
     
         if (loanAccountBorrowerID_temp < 100001 && loanAccountBorrowerID_temp > 199999) {

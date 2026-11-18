@@ -10,7 +10,6 @@ import java.awt.*;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.text.ParseException;
-import java.time.format.DateTimeFormatter;
 
 
 // IMPORT JAVA LIBRARY (SWING) =============================================== //
@@ -23,8 +22,6 @@ public class AddPaymentsPanel_New_New extends JPanel {
     
     // MAIN VARIABLES ======================================================== //
     private PaymentsPanel_New_New paymentAccountPanel;
-    private DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-    private MaskFormatter formatter;
     private PaymentsManagement paymentsManagement;
     
     private JPanel headerPanel;
@@ -48,8 +45,6 @@ public class AddPaymentsPanel_New_New extends JPanel {
     private JComboBox<String> cboLoanAccountID;
     private JTextField txtAmount;
     private JComboBox<String> cboPaymentMethod;
-
-    private ButtonGroup radioGroup;
 
     private JButton createAccount;
     private JButton cancelCreation;

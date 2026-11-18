@@ -63,8 +63,6 @@ public class LoanAccountDataManagement {
                 Timestamp sqlLoanAccountDateOfUpdate = result.getTimestamp("loanAccountLatestUpdate");
                 LocalDateTime loanAccountDateOfUpdate = sqlLoanAccountDateOfUpdate.toLocalDateTime();
                 
-                BigDecimal loanAccountOutstandingBalance = result.getBigDecimal("loanAccountOutstandingBalance");
-                
                 LoanAccountDetails loanAccount = new LoanAccountDetails(
                         loanAccountID,
                         loanAccountBorrowerID,
@@ -74,8 +72,7 @@ public class LoanAccountDataManagement {
                         loanAccountNumberInYears,
                         loanAccountDateOfCreation,
                         loanAccountStatus,
-                        loanAccountDateOfUpdate,
-                        loanAccountOutstandingBalance
+                        loanAccountDateOfUpdate
                 );
                 
                 loanAccountContainer.put(loanAccountID, loanAccount);
@@ -121,8 +118,6 @@ public class LoanAccountDataManagement {
                 Timestamp sqlLoanAccountDateOfUpdate = result.getTimestamp("loanAccountLatestUpdate");
                 LocalDateTime loanAccountDateOfUpdate = sqlLoanAccountDateOfUpdate.toLocalDateTime();
 
-                BigDecimal loanAccountOutstandingBalance = result.getBigDecimal("loanAccountOutstandingBalance");
-
                 loanAccount = new LoanAccountDetails(
                         loanAccountID,
                         loanAccountBorrowerID,
@@ -132,8 +127,7 @@ public class LoanAccountDataManagement {
                         loanAccountNumberInYears,
                         loanAccountDateOfCreation,
                         loanAccountStatus,
-                        loanAccountDateOfUpdate,
-                        loanAccountOutstandingBalance
+                        loanAccountDateOfUpdate
                 );
 
                 return loanAccount;
@@ -148,8 +142,7 @@ public class LoanAccountDataManagement {
             BigDecimal loanAccountPrincipalAmount_temp,
             String loanAccountInterestType_temp,
             BigDecimal loanAccountInterestRate_temp,
-            BigDecimal loanAccountNumberInYears_temp,
-            BigDecimal loanAccountOutstandingBalance_temp
+            BigDecimal loanAccountNumberInYears_temp
     ) throws SQLException {
         
         String sql_0 = """
@@ -158,8 +151,7 @@ public class LoanAccountDataManagement {
                             loanAccountPrincipalAmount,
                             loanAccountInterestType,
                             loanAccountInterestRate,
-                            loanAccountNumberInYears,
-                            loanAccountOutstandingBalance
+                            loanAccountNumberInYears
                        ) VALUES (?, ?, ?, ?, ?, ?)
                        """;
         
@@ -177,7 +169,6 @@ public class LoanAccountDataManagement {
                     pstmt.setString(3, loanAccountInterestType_temp);
                     pstmt.setBigDecimal(4, loanAccountInterestRate_temp);
                     pstmt.setBigDecimal(5, loanAccountNumberInYears_temp);
-                    pstmt.setBigDecimal(6, loanAccountOutstandingBalance_temp);
                     pstmt.executeUpdate();
                     
                     try (ResultSet generatedKeys = pstmt.getGeneratedKeys()) {
@@ -436,50 +427,6 @@ public class LoanAccountDataManagement {
                     if (rowsAffected == 0) {
                     
                         throw new SQLException("Failed to update loan account status.");
-                    }
-                }
-                
-                connection.commit();
-            } catch (SQLException | RuntimeException e) {
-            
-                try {
-                
-                    connection.rollback();
-                    
-                } catch (SQLException rollBackError) {
-                
-                    e.addSuppressed(rollBackError);
-                }
-                
-                throw e;
-            }
-        }
-    }
-    
-    public void updateLoanAccountOutstandingBalance(int loanAccountID_temp, BigDecimal newLoanAccountOutstandingBalance_temp) throws SQLException {
-        
-        String sql_1 = """
-                       UPDATE loanAccounts
-                       SET loanAccountOutstandingBalance = ?
-                       WHERE loanAccountID = ?
-                       """;
-        
-        try (Connection connection = DatabaseConnection.getConnection()) {
-        
-            connection.setAutoCommit(false);
-            
-            try {
-                
-                try (PreparedStatement pstmt = connection.prepareStatement(sql_1)) {
-                
-                    pstmt.setInt(2, loanAccountID_temp);
-                    pstmt.setBigDecimal(1, newLoanAccountOutstandingBalance_temp);
-                    
-                    int rowsAffected = pstmt.executeUpdate();
-                
-                    if (rowsAffected == 0) {
-                    
-                        throw new SQLException("Failed to update loan account outstanding balance.");
                     }
                 }
                 

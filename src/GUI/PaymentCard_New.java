@@ -79,11 +79,11 @@ public class PaymentCard_New extends JPanel {
             new Font("Arial", Font.BOLD, 16)
         );
 
-        lblID = new JLabel("ID: " + paymentID);
+        lblID = new JLabel("ID: P" + paymentID);
 
-        lblLoanAccountID = new JLabel("Loan Account ID: " + paymenntLoanAccountID);
+        lblLoanAccountID = new JLabel("Loan Account ID: L" + paymenntLoanAccountID);
 
-        lblAmount = new JLabel("Aamount: " + paymentAmount);
+        lblAmount = new JLabel("Amount: " + paymentAmount);
 
         lblDateOfCreation = new JLabel("Date: " + paymentDateOfCreation);
 

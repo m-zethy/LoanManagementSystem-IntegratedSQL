@@ -1,7 +1,7 @@
 package GUI;
 
-import ManagementClasses.*;
 
+// IMPORT JAVA LIBRARY ======================================================= //
 import java.awt.*;
 import java.awt.event.*;
 import java.math.BigDecimal;
@@ -9,49 +9,55 @@ import java.time.LocalDateTime;
 import javax.swing.*;
 import java.sql.SQLException;
 
+
+// MAIN CLASS ================================================================ //
 public class LoanAccountCard extends JPanel {
 
-    // Loan account information
+    
+    // MAIN VARIABLES ======================================================== //
     private int loanAccountID;
     private BigDecimal principalAmount;
     private LocalDateTime date;
     private int borrowerID;
     private String status;
     private BigDecimal futureValue;
+    private BigDecimal outstandingBalance;
 
-    // Card sections
     private JPanel informationPanel;
     private JPanel actionPanel;
 
-    // Information components
     private JLabel idLabel;
     private JLabel PALabel;
     private JLabel dateLabel;
     private JLabel borrowerIDLabel;
     private JLabel statusLabel;
     private JLabel FVLabel;
+    private JLabel outstandingBalanceLabel;
 
-    // Action buttons
     private JButton expandButton;
 
     private boolean selected = false;
     private Runnable selectionAction;
 
+    
+    // CONSTRUCTOR =========================================================== //
     public LoanAccountCard(
-        int loanAccountID,
-        BigDecimal principalAmount,
-        LocalDateTime date,
-        int borrowerID,
-        String status,
-        BigDecimal futureValue
+        int loanAccountID_temp,
+        BigDecimal principalAmount_temp,
+        LocalDateTime date_temp,
+        int borrowerID_temp,
+        String status_temp,
+        //BigDecimal futureValue_temp,
+        BigDecimal outstandingBalance_temp
     ) throws SQLException {
 
-        this.loanAccountID = loanAccountID;
-        this.principalAmount = principalAmount;
-        this.date = date;
-        this.borrowerID = borrowerID;
-        this.status = status;
-        this.futureValue = futureValue;
+        loanAccountID = loanAccountID_temp;
+        principalAmount = principalAmount_temp;
+        date = date_temp;
+        borrowerID = borrowerID_temp;
+        status = status_temp;
+        //futureValue = futureValue_temp;
+        outstandingBalance = outstandingBalance_temp;
 
         setLayout(new BorderLayout(10, 10));
 
@@ -113,9 +119,9 @@ public class LoanAccountCard extends JPanel {
         statusLabel = new JLabel(
             "Status: " + status
         );
-
-        FVLabel = new JLabel(
-            "Future Value: " + futureValue
+        
+        outstandingBalanceLabel = new JLabel(
+            "Outstanding Balance: " + outstandingBalance    
         );
 
         expandButton = new JButton("Expand");
@@ -130,7 +136,7 @@ public class LoanAccountCard extends JPanel {
         informationPanel.add(dateLabel);
         informationPanel.add(borrowerIDLabel);
         informationPanel.add(statusLabel);
-        informationPanel.add(FVLabel);
+        informationPanel.add(outstandingBalanceLabel);
     }
 
     private void initializeActions() {
@@ -233,4 +239,17 @@ public class LoanAccountCard extends JPanel {
     public String getLoanAccountCardBorrowerID() {
         return String.valueOf(borrowerID);
     }
+    
+    public void setLoanAccountCardOutstandingBalance(BigDecimal newOutstandongBalance_temp) {
+    
+        outstandingBalance = newOutstandongBalance_temp;
+        outstandingBalanceLabel.setText("Outstanding Balance: " + outstandingBalance);
+    }
+    
+    public void loanAccountCardRefresh() {
+    
+        this.revalidate();
+        this.repaint();
+    }
+    
 }

@@ -21,7 +21,6 @@ public class LoanAccountDetails implements Serializable {
     private LocalDateTime loanAccountDateOfCreation;
     private String loanAccountLoanStatus = "";
     private LocalDateTime loanAccountDateOfUpdate;
-    private BigDecimal loanAccountOutstandingBalance;
 
     // Output Variables
     private BigDecimal loanAccountFutureValue;
@@ -36,8 +35,7 @@ public class LoanAccountDetails implements Serializable {
         BigDecimal loanAccountNumberInYears_temp,
         LocalDateTime loanAccountDateOfStart_temp,
         String loanAccountLoanStatus_temp,
-        LocalDateTime loanAccountDateOfUpdate_temp,
-        BigDecimal loanAccountOutstandingBalance_temp
+        LocalDateTime loanAccountDateOfUpdate_temp
     ) {
 
         // Store input values
@@ -50,7 +48,6 @@ public class LoanAccountDetails implements Serializable {
         loanAccountDateOfCreation = loanAccountDateOfStart_temp;
         loanAccountLoanStatus = loanAccountLoanStatus_temp;
         loanAccountDateOfUpdate = loanAccountDateOfUpdate_temp;
-        loanAccountOutstandingBalance = loanAccountOutstandingBalance_temp;  
         
         
         LoanCalculator calculator = new LoanCalculator();
@@ -108,11 +105,6 @@ public class LoanAccountDetails implements Serializable {
     // Loan Status
     public String getLoanAccountLoanStatus() {
         return loanAccountLoanStatus;
-    }
-
-    // Future Value
-    public BigDecimal getLoanAccountOutstandingBalance() {
-        return loanAccountOutstandingBalance;
     }
     
     // Future Value

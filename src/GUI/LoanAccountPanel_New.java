@@ -133,7 +133,7 @@ public class LoanAccountPanel_New extends JPanel {
                 loanAccount.getLoanAccountDateOfcreation(),
                 loanAccount.getLoanAccountBorrowerID(),
                 loanAccount.getLoanAccountLoanStatus(),
-                loanAccount.getLoanAccountFutureValue()
+                loanAccountManagement.getLoanAccountCurrentOutandingBalance(loanAccount.getLoanAccountID())
             );
         }
     }
@@ -245,7 +245,8 @@ public class LoanAccountPanel_New extends JPanel {
         String status,
         BigDecimal futureValue
     ) throws SQLException {
-
+        
+        
         LoanAccountCard loanAccountCard = new LoanAccountCard(
             loanAccountID,
             principalAmount,
@@ -253,6 +254,7 @@ public class LoanAccountPanel_New extends JPanel {
             borrowerID,
             status,
             futureValue
+            
         );
 
         loanAccountListPanel.add(loanAccountCard);
@@ -286,6 +288,14 @@ public class LoanAccountPanel_New extends JPanel {
         accountCountLabel.setText(
             "Total Loan Accounts: " + totalLoanAccount
         );
+    }
+    
+    public void updateLoanAccountCardOutstandingBalance(int loanAccountID_temp, BigDecimal newLoanAccountOutstandingBalance) {
+    
+        LoanAccountCard loanAccountCard = allLoanAccountCards.get(loanAccountID_temp);
+        
+        loanAccountCard.setLoanAccountCardOutstandingBalance(newLoanAccountOutstandingBalance);
+        loanAccountCard.loanAccountCardRefresh();
     }
 
     

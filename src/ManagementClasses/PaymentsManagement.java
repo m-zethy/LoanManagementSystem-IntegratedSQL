@@ -2,9 +2,9 @@ package ManagementClasses;
 
 
 // IMPORT PACKAGES =========================================================== //
+import DomainClasses.LoanAccountDetails;
 import DomainClasses.PaymentDetails;
 import DataStorageClasses.PaymentDataManagement;
-import DomainClasses.LoanAccountDetails;
 
 
 // IMPORT JAVA LIBRARY ======================================================= //
@@ -45,7 +45,12 @@ public class PaymentsManagement {
         return paymentDataManagement.getPaymentsDatabase();
     }
     
-    public PaymentDetails getPaymentByID(int paymentID_temp) throws SQLException {
+    public BigDecimal getPaymentSum(int paymentLoanAccountID_temp) throws SQLException {
+    
+        return paymentDataManagement.getPaymentSum(paymentLoanAccountID_temp);
+    }
+    
+    public PaymentDetails getPayment(int paymentID_temp) throws SQLException {
 
         return paymentDataManagement.getPayment(paymentID_temp);
     }
@@ -86,7 +91,8 @@ public class PaymentsManagement {
                 paymentAmount_temp,
                 paymentMethod_temp
         );
-
+        
+        loanAccountManagement.updateLoanAccountOutstandingBalance(paymentLoanAccountID_temp);
         return paymentID_temp;
     }
 

@@ -1,13 +1,12 @@
 package DataStorageClasses;
 
-import Database.*;
-import DomainClasses.LoanAccountDetails;
-import DataStorageClasses.LoanAccountDataManagement;
-import DomainClasses.PaymentDetails;
 
+// IMPORT PACKAGES =========================================================== //
+import DomainClasses.PaymentDetails;
 import Database.DatabaseConnection;
-import ManagementClasses.LoanCalculator;
-import java.io.EOFException;
+
+
+// IMPORT JAVA LIBRARY (SQL) ================================================= //
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -15,21 +14,26 @@ import java.sql.Statement;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 
+
+// IMPORT JAVA LIBRARY ======================================================= //
 import java.util.HashMap;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 
+
+// MAIN CLASS ================================================================ //
 public class PaymentDataManagement {
     
-    HashMap<Integer, PaymentDetails> paymentContainer;
-    PaymentDetails payment;
+    // MAIN VARIABLES ======================================================== //
+    private HashMap<Integer, PaymentDetails> paymentContainer;
+    private PaymentDetails payment;
     
-    // Constructor ----- //
+    
+    // CONSTRUCTOR =========================================================== //
     public PaymentDataManagement() {}
     
-    // GET Methods ----- //
+    
+    // GETTER METHODS ======================================================== //
     public HashMap<Integer, PaymentDetails> getPaymentsDatabase() throws SQLException {
         
         paymentContainer = new HashMap<>();
@@ -139,6 +143,53 @@ public class PaymentDataManagement {
         }
     }
     
+    public BigDecimal getPaymentSum(int paymentLoanAccountID_temp) throws SQLException {
+    
+        String sql = """
+                     SELECT SUM(paymentAmount) AS paymentSum
+                     FROM payments
+                     WHERE paymentLoanAccountID = ?
+                     """;
+        
+        try (Connection connection = DatabaseConnection.getConnection()) {
+        
+            connection.setAutoCommit(false);
+            
+            
+            BigDecimal paymentSum;
+            try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
+            
+                pstmt.setInt(1, paymentLoanAccountID_temp);
+                
+                try (ResultSet result = pstmt.executeQuery()) {
+                
+                    if (!result.next()) {
+                    
+                        throw new SQLException("");
+                    }
+                    
+                    paymentSum = result.getBigDecimal("paymentSum");
+                }
+                
+                connection.commit();
+                return paymentSum;
+            } catch (SQLException | RuntimeException e) {
+            
+                try {
+                
+                    connection.rollback();
+                } catch (SQLException rollBackError) {
+                
+                    e.addSuppressed(rollBackError);
+                }
+                
+                throw e;
+            }
+        }
+    }
+    
+    
+    // INSERY & DELETE METHODS =============================================== //
     public int insertPayment(
             String paymentTitle_temp,
             int paymentLoanAccountID_temp,
@@ -153,19 +204,6 @@ public class PaymentDataManagement {
                             paymentAmount,
                             paymentMethod
                        ) VALUES (?, ?, ?, ?)
-                       """;
-        
-        String sql_1 = """
-                       SELECT loanAccountOutstandingBalance
-                       FROM loanAccounts
-                       WHERE loanAccountID = ?
-                       FOR UPDATE
-                       """;
-        
-        String sql_2 = """
-                       UPDATE loanAccounts
-                       SET loanAccountOutstandingBalance = ?
-                       WHERE loanAccountID = ?
                        """;
         
         try (Connection connection = DatabaseConnection.getConnection()) {
@@ -191,35 +229,6 @@ public class PaymentDataManagement {
                         }
                         
                         paymentGeneratedKey = generatedKeys.getInt(1);
-                    }
-                }
-                
-                BigDecimal previousOutstandingBalance;
-                try (PreparedStatement pstmt = connection.prepareStatement(sql_1)) {
-                    
-                    pstmt.setInt(1, paymentLoanAccountID_temp);
-                    
-                    try (ResultSet result = pstmt.executeQuery()) {
-                    
-                        if (!result.next()) {
-                        
-                            throw new SQLException("Failed to retrieve balance.");
-                        }
-                        
-                        previousOutstandingBalance = result.getBigDecimal("loanAccountOutstandingBalance");
-                    }
-                }
-                
-                BigDecimal newOutstandingBalance = previousOutstandingBalance.subtract(paymentAmount_temp);
-                try (PreparedStatement pstmt = connection.prepareStatement(sql_2)) {                
-                    
-                    pstmt.setBigDecimal(1, newOutstandingBalance);
-                    pstmt.setInt(2, paymentLoanAccountID_temp);
-                    int rowsAffected = pstmt.executeUpdate();
-                    
-                    if (rowsAffected == 0) {
-                    
-                        throw new SQLException("Failed to update outstanding balance.");
                     }
                 }
                 
@@ -345,7 +354,9 @@ public class PaymentDataManagement {
             }
         }
     }
-
+    
+    
+    // UPDATE METHODS ======================================================== //
     public void updatePaymentFieldValue(String paymentField_temp, int paymentID_temp, String newPaymentFieldValue_temp, String modifiedBy_temp) throws SQLException {
     
         if (!java.util.Set.of(
