@@ -298,6 +298,14 @@ public class BorrowerAccountPanel_New extends JPanel {
         );
     }
     
+    public void updateBorrowerCardStatus(int borrowerID_temp, String newStatus_temp) {
+    
+        BorrowerCard borrowerCard = allBorrowerCards.get(borrowerID_temp);
+        
+        borrowerCard.setBorrowerCardStatus(newStatus_temp);
+        borrowerCard.borrowerCardRefresh();
+    }
+    
     
     // HELPER METHODS ======================================================== //
     public void selectBorrowerCard(BorrowerCard card) {

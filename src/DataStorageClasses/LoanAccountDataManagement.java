@@ -152,7 +152,7 @@ public class LoanAccountDataManagement {
                             loanAccountInterestType,
                             loanAccountInterestRate,
                             loanAccountNumberInYears
-                       ) VALUES (?, ?, ?, ?, ?, ?)
+                       ) VALUES (?, ?, ?, ?, ?)
                        """;
         
         try (Connection connection = DatabaseConnection.getConnection()) {
@@ -183,10 +183,6 @@ public class LoanAccountDataManagement {
                 }
                 
                 connection.commit();
-                
-                BorrowerDataManagement borrowerDataManagement = new BorrowerDataManagement();
-                borrowerDataManagement.updateBorrowerStatus(loanAccountBorrowerID_temp, "ACTIVE", "SYSTEM");
-                
                 return generatedKey;
             } catch (SQLException | RuntimeException e) {
             
@@ -373,11 +369,11 @@ public class LoanAccountDataManagement {
         }
     }
     
-    public void updateLoanAccountStatus(int loanAccountID_temp, String newLoanAccountStatus_temp, String modifiedBy_temp) throws SQLException {
+    public void updateLoanAccountStatus(int loanAccountID_temp, String newLoanAccountStatus_temp) throws SQLException {
         
         String sql_0 = """
                        SELECT loanAccountStatus
-                       FROM loanAccount
+                       FROM loanAccounts
                        WHERE loanAccountID = ?
                        FOR UPDATE
                        """;

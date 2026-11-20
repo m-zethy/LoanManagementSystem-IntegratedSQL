@@ -10,6 +10,7 @@ import DataStorageClasses.PaymentDataManagement;
 // IMPORT JAVA LIBRARY ======================================================= //
 import java.sql.SQLException;
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.HashMap;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -93,6 +94,15 @@ public class PaymentsManagement {
         );
         
         loanAccountManagement.updateLoanAccountOutstandingBalance(paymentLoanAccountID_temp);
+        
+        if (loanAccountManagement.getLoanAccountCurrentOutandingBalance(paymentLoanAccountID_temp).compareTo(new BigDecimal(BigInteger.ZERO)) <= 0) {
+        
+            loanAccountManagement.updateLoanAccountStatus(paymentLoanAccountID_temp, "FULLY PAID");
+        } else {
+        
+            loanAccountManagement.updateLoanAccountStatus(paymentLoanAccountID_temp, "ACTIVE");
+        }
+            
         return paymentID_temp;
     }
 

@@ -690,7 +690,7 @@ public class BorrowerDataManagement {
         }
     }
     
-    public void updateBorrowerStatus(int borrowerID_temp, String newBorrowerStatus_temp, String modifiedBy_temp) throws SQLException {
+    public void updateBorrowerStatus(int borrowerID_temp, String newBorrowerStatus_temp) throws SQLException {
         
         String sql_0 = """
                        SELECT borrowerStatus

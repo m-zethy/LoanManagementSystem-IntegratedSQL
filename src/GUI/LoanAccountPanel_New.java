@@ -126,15 +126,30 @@ public class LoanAccountPanel_New extends JPanel {
         for (LoanAccountDetails loanAccount : allLoanAccount.values()) {
             
             if (loanAccount == null) continue;
-
-            addLoanAccountCard(
-                loanAccount.getLoanAccountID(),
-                loanAccount.getLoanAccountPrincipalAmount(),
-                loanAccount.getLoanAccountDateOfcreation(),
-                loanAccount.getLoanAccountBorrowerID(),
-                loanAccount.getLoanAccountLoanStatus(),
-                loanAccountManagement.getLoanAccountCurrentOutandingBalance(loanAccount.getLoanAccountID())
-            );
+            
+            if (loanAccountManagement.getLoanAccountCurrentOutandingBalance(loanAccount.getLoanAccountID()).compareTo(BigDecimal.ZERO) <= 0) {
+            
+                loanAccountManagement.setLoanAccountStatus(loanAccount.getLoanAccountID(), "FULLY PAID");
+                
+                addLoanAccountCard(
+                    loanAccount.getLoanAccountID(),
+                    loanAccount.getLoanAccountPrincipalAmount(),
+                    loanAccount.getLoanAccountDateOfcreation(),
+                    loanAccount.getLoanAccountBorrowerID(),
+                    "FULLY PAID",
+                    loanAccountManagement.getLoanAccountCurrentOutandingBalance(loanAccount.getLoanAccountID())
+                );
+            } else {
+            
+                addLoanAccountCard(
+                    loanAccount.getLoanAccountID(),
+                    loanAccount.getLoanAccountPrincipalAmount(),
+                    loanAccount.getLoanAccountDateOfcreation(),
+                    loanAccount.getLoanAccountBorrowerID(),
+                    loanAccount.getLoanAccountLoanStatus(),
+                    loanAccountManagement.getLoanAccountCurrentOutandingBalance(loanAccount.getLoanAccountID())
+                );
+            }
         }
     }
 
@@ -295,6 +310,14 @@ public class LoanAccountPanel_New extends JPanel {
         LoanAccountCard loanAccountCard = allLoanAccountCards.get(loanAccountID_temp);
         
         loanAccountCard.setLoanAccountCardOutstandingBalance(newLoanAccountOutstandingBalance);
+        loanAccountCard.loanAccountCardRefresh();
+    }
+    
+    public void updateLoanAccountCardStatus(int loanAccountID_temp, String newStatus_temp) {
+    
+        LoanAccountCard loanAccountCard = allLoanAccountCards.get(loanAccountID_temp);
+        
+        loanAccountCard.setLoanAccountCardStatus(newStatus_temp);
         loanAccountCard.loanAccountCardRefresh();
     }
 

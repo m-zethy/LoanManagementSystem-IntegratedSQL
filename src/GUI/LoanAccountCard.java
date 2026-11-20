@@ -246,6 +246,12 @@ public class LoanAccountCard extends JPanel {
         outstandingBalanceLabel.setText("Outstanding Balance: " + outstandingBalance);
     }
     
+    public void setLoanAccountCardStatus(String newStatus_temp) {
+        
+        status = newStatus_temp;
+        statusLabel.setText("Status: " + status);
+    }
+    
     public void loanAccountCardRefresh() {
     
         this.revalidate();

@@ -59,7 +59,7 @@ public class LoanAccountManagement {
         BigDecimal futureValue = getLoanAccountFutureValue(loanAccountID_temp);
         BigDecimal paymentSum = paymentsManagement.getPaymentSum(loanAccountID_temp);
         
-        if (paymentSum == null) return futureValue;
+            if (paymentSum == null) return futureValue;
         
         return futureValue.subtract(paymentSum);
     }
@@ -195,7 +195,8 @@ public class LoanAccountManagement {
                 loanAccountInterestRate_temp, 
                 loanAccountNumberInYears_temp
         );
-
+        
+        borrowerManagement.updateBorrowerStatus(loanAccountBorrowerID_temp, "ACTIVE");
         return loanAccountID_temp;
     }
 
@@ -207,8 +208,16 @@ public class LoanAccountManagement {
     
     // UPDATE METHODS ======================================================== //
     public void updateLoanAccountStatus(int loanAccountID_temp, String newLoanAccountStatus) throws SQLException {
-
-        loanAccountDataManagement.updateLoanAccountStatus(loanAccountID_temp, newLoanAccountStatus, "SYSTEM");
+        
+        loanAccountDataManagement.updateLoanAccountStatus(loanAccountID_temp, newLoanAccountStatus);
+        
+        loanAccountStatusValidator(newLoanAccountStatus);
+        MainFrame_New.getLoanAccountPanel().updateLoanAccountCardStatus(loanAccountID_temp, newLoanAccountStatus);
+    }
+    
+    public void setLoanAccountStatus(int loanAccountID_temp, String newLoanAccountStatus) throws SQLException {
+    
+        loanAccountDataManagement.updateLoanAccountStatus(loanAccountID_temp, newLoanAccountStatus);
     }
     
     public void updateLoanAccountOutstandingBalance(int loanAccountID_temp) throws SQLException {
@@ -283,6 +292,18 @@ public class LoanAccountManagement {
         ) {
         
             throw new IllegalArgumentException("Chosen time unit is invalid.");
+        }
+    }
+    
+    private void loanAccountStatusValidator(String loanAccountStatus_temp) {
+    
+        if (!java.util.Set.of(
+                "ACTIVE",
+                "INACTIVE",
+                "FULLY PAID"
+        ).contains(loanAccountStatus_temp)) {
+        
+            throw new IllegalArgumentException("Invalid loan account status.");
         }
     }
     

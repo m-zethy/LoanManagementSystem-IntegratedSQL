@@ -225,4 +225,17 @@ public class BorrowerCard extends JPanel {
     public String getBorrowerCardName() {
         return fullName;
     }
+    
+    public void setBorrowerCardStatus(String newStatus_temp) {
+        
+        status = newStatus_temp;
+        statusLabel.setText("Status: " + status);
+    }
+    
+    public void borrowerCardRefresh() {
+    
+        this.revalidate();
+        this.repaint();
+    }
+    
 }

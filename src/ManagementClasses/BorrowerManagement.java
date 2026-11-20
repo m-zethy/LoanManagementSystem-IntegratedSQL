@@ -4,6 +4,7 @@ package ManagementClasses;
 // IMPORT PACKAGES =========================================================== //
 import DomainClasses.BorrowerDetails;
 import DataStorageClasses.BorrowerDataManagement;
+import GUI.MainFrame_New;
 
 
 // IMPORT JAVA LIBRARY ======================================================= //
@@ -122,7 +123,10 @@ public class BorrowerManagement {
     // UPDATE METHODS ======================================================== //
     public void updateBorrowerStatus(int borrowerID_temp, String newBorrowerStatus) throws SQLException {
         
-        borrowerDataManagement.updateBorrowerStatus(borrowerID_temp, newBorrowerStatus, "System");
+        borrowerDataManagement.updateBorrowerStatus(borrowerID_temp, newBorrowerStatus);
+        
+        borrowerStatusValidator(newBorrowerStatus);
+        MainFrame_New.getBorrowerAccountPanel().updateBorrowerCardStatus(borrowerID_temp, newBorrowerStatus);
     }
     
     
@@ -182,6 +186,17 @@ public class BorrowerManagement {
             
                 throw new IllegalArgumentException("Please enter a valid email address.");
             }
+        }
+    }
+    
+    private void borrowerStatusValidator(String borrowerStatus_temp) {
+    
+        if (!java.util.Set.of(
+                "ACTIVE",
+                "INACTIVE"
+        ).contains(borrowerStatus_temp)) {
+        
+            throw new IllegalArgumentException("Invalid borrower status.");
         }
     }
     
