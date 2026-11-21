@@ -197,6 +197,7 @@ public class LoanAccountManagement {
         );
         
         borrowerManagement.updateBorrowerStatus(loanAccountBorrowerID_temp, "ACTIVE");
+        MainFrame_New.getDashboardPanel().refreshDashboard();
         return loanAccountID_temp;
     }
 

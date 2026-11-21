@@ -5,6 +5,7 @@ package ManagementClasses;
 import DomainClasses.LoanAccountDetails;
 import DomainClasses.PaymentDetails;
 import DataStorageClasses.PaymentDataManagement;
+import GUI.MainFrame_New;
 
 
 // IMPORT JAVA LIBRARY ======================================================= //
@@ -102,7 +103,8 @@ public class PaymentsManagement {
         
             loanAccountManagement.updateLoanAccountStatus(paymentLoanAccountID_temp, "ACTIVE");
         }
-            
+        
+        MainFrame_New.getDashboardPanel().refreshDashboard();
         return paymentID_temp;
     }
 

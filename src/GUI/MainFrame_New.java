@@ -20,6 +20,7 @@ public class MainFrame_New extends JFrame {
     private PaymentsManagement paymentsManagement;
     
     //Panel (GUI) Classes
+    private static DashboardPanel_New dashboardPanel;
     private static BorrowerAccountPanel_New borrowerAccountPanel;
     private static LoanAccountPanel_New loanAccountPanel;
     private static PaymentsPanel_New_New paymentsPanel;
@@ -61,14 +62,12 @@ public class MainFrame_New extends JFrame {
     private void addComponents() {
 
         try {
-        
+            
+            dashboardPanel =  new DashboardPanel_New(borrowerManagement, loanAccountManagement, paymentsManagement);
+            
             tabbedPane.addTab(
                 "Dashboard",
-                new DashboardPanel_New(
-                    borrowerManagement,
-                    loanAccountManagement,
-                    paymentsManagement
-                )
+                dashboardPanel
             );
             
             loanAccountPanel = new LoanAccountPanel_New();
@@ -116,6 +115,11 @@ public class MainFrame_New extends JFrame {
     public static PaymentsPanel_New_New getPaymentPanel() {
     
         return paymentsPanel;
+    }
+    
+    public static DashboardPanel_New getDashboardPanel() {
+    
+        return dashboardPanel;
     }
     
 }

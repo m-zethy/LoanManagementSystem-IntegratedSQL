@@ -4,6 +4,7 @@ import DomainClasses.*;
 import ManagementClasses.*;
 
 import java.awt.*;
+import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.text.DecimalFormat;
 import java.time.LocalDate;
@@ -196,41 +197,40 @@ public class DashboardPanel_New extends JPanel {
 
         statisticsPanel.removeAll();
 
-        HashMap<Integer, BorrowerDetails> borrowers =
-            borrowerManagement.getAllBorrowers();
-
-        HashMap<Integer, LoanAccountDetails> loans =
-            loanAccountManagement.getAllLoanAccounts();
+        HashMap<Integer, BorrowerDetails> borrowers = borrowerManagement.getAllBorrowers();
+        HashMap<Integer, LoanAccountDetails> loans = loanAccountManagement.getAllLoanAccounts();
+        HashMap<Integer, PaymentDetails> payments = paymentsManagement.getAllPayments();
 
         int totalBorrowers = borrowers.size();
-
         int totalLoans = loans.size();
-
         int activeLoans = 0;
-
         int completedLoans = 0;
 
-        double totalPrincipal = 0.0;
-
-        double totalFutureValue = 0.0;
+        BigDecimal totalPrincipal = BigDecimal.ZERO;
+        BigDecimal totalFutureValue = BigDecimal.ZERO;
+        BigDecimal totalPaymentsCollected = BigDecimal.ZERO;
+        BigDecimal totalOutstandingBalance = BigDecimal.ZERO;
 
         for (LoanAccountDetails loan : loans.values()) {
 
-            if (loan.getLoanAccountLoanStatus()
-                    .equalsIgnoreCase("Active")) {
+            if (loan.getLoanAccountLoanStatus().equalsIgnoreCase("ACTIVE")) {
 
                 activeLoans++;
 
-            } else if (loan.getLoanAccountLoanStatus()
-                    .equalsIgnoreCase("Completed")) {
+            } else if (loan.getLoanAccountLoanStatus().equalsIgnoreCase("FULLY PAID")) {
 
                 completedLoans++;
             }
-
-
+            
+            totalPrincipal = totalPrincipal.add(loan.getLoanAccountPrincipalAmount());
+            totalFutureValue = totalFutureValue.add(loan.getLoanAccountFutureValue());
+            totalOutstandingBalance = totalOutstandingBalance.add(loanAccountManagement.getLoanAccountCurrentOutandingBalance(loan.getLoanAccountID()));
         }
+        
+        for (PaymentDetails payment : payments.values()) {
 
-
+            totalPaymentsCollected = totalPaymentsCollected.add(payment.getPaymentAmount());
+        }
 
         // CREATE STATISTIC CARDS
 
@@ -278,7 +278,33 @@ public class DashboardPanel_New extends JPanel {
                 new Color(230, 126, 34)
             )
         );
+        
+        statisticsPanel.add(
+            createStatisticCard(
+                "Total Accumulated Amounts",
+                currencyFormat.format(totalFutureValue),
+                "Combined future values of loan accounts",
+                new Color(230, 126, 34)
+            )
+        );
+        
+        statisticsPanel.add(
+            createStatisticCard(
+                "Payments Collected",
+                currencyFormat.format(totalPaymentsCollected),
+                "Total recorded payments",
+                new Color(41, 128, 185)
+            )
+        );
 
+        statisticsPanel.add(
+            createStatisticCard(
+                "Outstanding Balance",
+                currencyFormat.format(totalOutstandingBalance),
+                "Remaining amounts to collect",
+                new Color(192, 57, 43)
+            )
+        );
 
         statisticsPanel.revalidate();
         statisticsPanel.repaint();

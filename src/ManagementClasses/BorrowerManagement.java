@@ -111,6 +111,7 @@ public class BorrowerManagement {
                 borrowerEmailAddress_temp
         );
         
+        MainFrame_New.getDashboardPanel().refreshDashboard();
         return borrowerID_temp;
     }
     
