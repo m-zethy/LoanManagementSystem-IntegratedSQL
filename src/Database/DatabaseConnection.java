@@ -6,17 +6,23 @@ import java.sql.SQLException;
 
 public class DatabaseConnection {
     
-    private static final String URL = "jdbc:mysql://localhost:3306/loaning_system";
-    private static final String USERNAME = "root";
-    private static final String PASSWORD = "Password_190113";
+    private static final String URL = System.getenv("DB_URL");
+    private static final String USERNAME = System.getenv("DB_USERNAME");
+    private static final String PASSWORD = System.getenv("DB_PASSWORD");
 
     public static Connection getConnection() throws SQLException {
 
-        return DriverManager.getConnection(
-                URL,
-                USERNAME,
-                PASSWORD
+    if (URL == null || USERNAME == null || PASSWORD == null) {
+        throw new IllegalStateException(
+            "Database environment variables are not configured."
         );
     }
+
+    return DriverManager.getConnection(
+        URL,
+        USERNAME,
+        PASSWORD
+    );
+}
     
 }

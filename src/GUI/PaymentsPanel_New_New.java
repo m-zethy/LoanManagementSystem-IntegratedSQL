@@ -20,10 +20,10 @@ import java.time.LocalDateTime;
 
 // MAIN CLASS ================================================================ //
 public class PaymentsPanel_New_New extends JPanel {
-    
+
     // MAIN VARIABLES ======================================================== //
     private ArrayList<PaymentCard_New> allPaymentCard;
-    
+
     private JPanel headerPanel;
     private JPanel titlePanel;
     private JPanel searchPanel;
@@ -40,8 +40,8 @@ public class PaymentsPanel_New_New extends JPanel {
 
     public PaymentsManagement paymentsManagement;
     private BorrowerCard selectedBorrowerCard;
-    
-    
+
+
     // CONSTRUCTOR =========================================================== //
     public PaymentsPanel_New_New() throws SQLException {
 
@@ -63,7 +63,7 @@ public class PaymentsPanel_New_New extends JPanel {
         add(footerPanel, BorderLayout.SOUTH);
     }
 
-    
+
     // INITIALIZATIONS ======================================================= //
     private void initializeComponents() {
 
@@ -165,7 +165,7 @@ public class PaymentsPanel_New_New extends JPanel {
             dialog.add(new AddPaymentsPanel_New_New(this));
             dialog.setVisible(true);
         });
-        
+
         searchField.getDocument().addDocumentListener(
             new DocumentListener() {
                 @Override
@@ -185,7 +185,7 @@ public class PaymentsPanel_New_New extends JPanel {
             }
         );
     }
-    
+
     private void searchPayment() {
 
         String searchText = searchField.getText().trim().toLowerCase();
@@ -195,7 +195,7 @@ public class PaymentsPanel_New_New extends JPanel {
         if (searchText.isBlank()) {
 
             for (PaymentCard_New card : allPaymentCard) {
-                
+
                 paymentListPanel.add(card);
                 paymentListPanel.add(Box.createVerticalStrut(10));
             }
@@ -215,8 +215,8 @@ public class PaymentsPanel_New_New extends JPanel {
         paymentListPanel.revalidate();
         paymentListPanel.repaint();
     }
-    
-    
+
+
     // CREATE METHODS ======================================================== //
     public void createAccount(
         String paymentTitle_temp,
@@ -264,7 +264,7 @@ public class PaymentsPanel_New_New extends JPanel {
 
         paymentListPanel.revalidate();
         paymentListPanel.repaint();
-        
+
         allPaymentCard.add(paymentCard);
     }
 
@@ -278,15 +278,20 @@ public class PaymentsPanel_New_New extends JPanel {
 
             if (component instanceof BorrowerCard) {
                 totalBorrowers++;
-            }   
+            }
         }
 
         accountCountLabel.setText(
             "Total Borrowers: " + totalBorrowers
         );
     }
-    
-    
+
+    public void insertPaymentTransaction(PaymentDetails payment) throws SQLException {
+
+        MainFrame_New.getDashboardPanel().insertNewPaymentTransaction(payment);
+    }
+
+
     // HELPER METHODS ======================================================== //
     public void selectBorrowerCard(BorrowerCard card) {
 

@@ -1,0 +1,25 @@
+# Compiled Java files
+*.class
+
+# Build directories
+target/
+build/
+out/
+
+# IDE files
+.idea/
+*.iml
+.nb-gradle/
+nbproject/private/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db

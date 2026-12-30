@@ -37,15 +37,16 @@ public class DashboardPanel_New extends JPanel {
     ) {
 
         try {
-        
+
             borrowerManagement = borrowerManagement_temp;
             loanAccountManagement = loanAccountManagement_temp;
             paymentsManagement = paymentsManagement_temp;
 
             initializeComponents();
             refreshDashboard();
+            initializePaymentHistory();
         } catch (SQLException e) {
-        
+
             e.printStackTrace();
         }
     }
@@ -221,12 +222,12 @@ public class DashboardPanel_New extends JPanel {
 
                 completedLoans++;
             }
-            
+
             totalPrincipal = totalPrincipal.add(loan.getLoanAccountPrincipalAmount());
             totalFutureValue = totalFutureValue.add(loan.getLoanAccountFutureValue());
             totalOutstandingBalance = totalOutstandingBalance.add(loanAccountManagement.getLoanAccountCurrentOutandingBalance(loan.getLoanAccountID()));
         }
-        
+
         for (PaymentDetails payment : payments.values()) {
 
             totalPaymentsCollected = totalPaymentsCollected.add(payment.getPaymentAmount());
@@ -278,7 +279,7 @@ public class DashboardPanel_New extends JPanel {
                 new Color(230, 126, 34)
             )
         );
-        
+
         statisticsPanel.add(
             createStatisticCard(
                 "Total Accumulated Amounts",
@@ -287,7 +288,7 @@ public class DashboardPanel_New extends JPanel {
                 new Color(230, 126, 34)
             )
         );
-        
+
         statisticsPanel.add(
             createStatisticCard(
                 "Payments Collected",
@@ -308,6 +309,33 @@ public class DashboardPanel_New extends JPanel {
 
         statisticsPanel.revalidate();
         statisticsPanel.repaint();
+    }
+
+    public void initializePaymentHistory() throws SQLException {
+
+        ArrayList<PaymentDetails> payments = paymentsManagement.getAllPaymentsOrdered();
+
+        payments.sort(
+            Comparator.comparingInt(
+                PaymentDetails::getPaymentID
+            ).reversed()
+        );
+
+        for (PaymentDetails payment : payments) {
+
+            if (payment == null) continue;
+
+            recentPaymentsPanel.add(createRecentPaymentItem(payment));
+        }
+    }
+
+    public void insertNewPaymentTransaction(PaymentDetails payment) {
+
+        JPanel paymentCard = createRecentPaymentItem(payment);
+
+        recentPaymentsPanel.add(paymentCard);
+        recentPaymentsPanel.setComponentZOrder(paymentCard, 0);
+        recentPaymentsPanel.add(new JSeparator());
     }
 
     // ==========================================
@@ -379,7 +407,7 @@ public class DashboardPanel_New extends JPanel {
     // RECENT PAYMENT TRANSACTIONS
     // ==========================================
 
-    
+
 
     // ==========================================
     // RECENT PAYMENT ITEM
@@ -418,19 +446,19 @@ public class DashboardPanel_New extends JPanel {
 
         lblDetails.setForeground(Color.GRAY);
 
- 
+        JLabel date = new JLabel("Date: " + payment.getPaymentDateOfCreation());
 
-        lblDate.setFont(
+        date.setFont(
             new Font("Arial", Font.PLAIN, 11)
         );
 
-        lblDate.setForeground(Color.GRAY);
+        date.setForeground(Color.GRAY);
 
 
         detailsPanel.add(Box.createVerticalStrut(5));
         detailsPanel.add(lblDetails);
         detailsPanel.add(Box.createVerticalStrut(3));
-        detailsPanel.add(lblDate);
+        detailsPanel.add(date);
 
         JLabel lblAmount = new JLabel(
             currencyFormat.format(payment.getPaymentAmount())
@@ -446,6 +474,7 @@ public class DashboardPanel_New extends JPanel {
 
         item.add(detailsPanel, BorderLayout.CENTER);
         item.add(lblAmount, BorderLayout.EAST);
+        item.add(new JSeparator(), BorderLayout.SOUTH);
 
         return item;
     }
