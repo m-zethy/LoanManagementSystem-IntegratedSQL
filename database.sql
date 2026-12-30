@@ -1,215 +1,211 @@
-/* 
-CREATE DATABASE IF NOT EXISTS loaning_system;
-*/
+-- MySQL dump 10.13  Distrib 8.4.13, for Win64 (x86_64)
+--
+-- Host: localhost    Database: loaning_system
+-- ------------------------------------------------------
+-- Server version	8.4.13
 
-USE loaning_system;
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!50503 SET NAMES utf8mb4 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
-/*
-DROP TABLE IF EXISTS payments;
-DROP TABLE IF EXISTS loanAccounts;
-DROP TABLE IF EXISTS borrowers;
+--
+-- Current Database: `loaning_system`
+--
 
-CREATE TABLE IF NOT EXISTS borrowers (
-    borrowerID INT AUTO_INCREMENT PRIMARY KEY,
-    borrowerName VARCHAR(100) NOT NULL,
-    borrowerBirthday DATE NOT NULL,
-    borrowerGender CHAR(1),
-    borrowerAddress VARCHAR(255),
-    borrowerPhoneNo VARCHAR(20) NOT NULL,
-    borrowerEmailAddress VARCHAR(50),
-    borrowerStatus VARCHAR(30) NOT NULL,
-    borrowerDateOfCreation DATE NOT NULL
-);
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `loaning_system` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
 
-CREATE TABLE IF NOT EXISTS loanAccounts (
-    loanAccountID INT AUTO_INCREMENT PRIMARY KEY,
-    loanAccountBorrowerID INT NOT NULL,
-    loanAccountPrincipalAmount DECIMAL(12, 2) NOT NULL,
-    loanAccountInterestType VARCHAR(20) NOT NULL,
-    loanAccountInterestRate DECIMAL(5, 2) NOT NULL,
-    loanAccountNumberInYears DECIMAL(5, 2) NOT NULL,
-    loanAccountDateOfCreation DATE NOT NULL,
-    loanAccountStatus VARCHAR(30) NOT NULL,
+USE `loaning_system`;
 
-    FOREIGN KEY (loanAccountBorrowerID)
-        REFERENCES borrowers(borrowerID)
-);
+--
+-- Table structure for table `borrower_audit_logs`
+--
 
-CREATE TABLE IF NOT EXISTS payments (
-    paymentID INT AUTO_INCREMENT PRIMARY KEY,
-    paymentTitle VARCHAR(100) NOT NULL,
-    paymentLoanAccountID INT NOT NULL,
-    paymentAmount DECIMAL(12, 2) NOT NULL,
-    paymentDate DATETIME NOT NULL,
-    paymentMethod VARCHAR(30) NOT NULL,
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `borrower_audit_logs` (
+  `BALLogID` int NOT NULL AUTO_INCREMENT,
+  `BAL_BCSSetID` int NOT NULL,
+  `BALFieldChanged` varchar(100) NOT NULL,
+  `BALOldValue` text,
+  `BALNewValue` text,
+  PRIMARY KEY (`BALLogID`),
+  KEY `BAL_BCSSetID` (`BAL_BCSSetID`),
+  CONSTRAINT `borrower_audit_logs_ibfk_1` FOREIGN KEY (`BAL_BCSSetID`) REFERENCES `borrower_change_sets` (`BCSSetID`),
+  CONSTRAINT `borrower_audit_logs_chk_1` CHECK ((`BALFieldChanged` in (_utf8mb4'borrower.borrowerName',_utf8mb4'borrower.borrowerAddress',_utf8mb4'borrower.borrowerPhoneNo',_utf8mb4'borrower.borrowerEmailAddress')))
+) ENGINE=InnoDB AUTO_INCREMENT=120001 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
-    FOREIGN KEY (paymentLoanAccountID)
-        REFERENCES loanAccounts(loanAccountID)
-);
+--
+-- Table structure for table `borrower_change_sets`
+--
 
-SHOW TABLES;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `borrower_change_sets` (
+  `BCSSetID` int NOT NULL AUTO_INCREMENT,
+  `BCSBorrowerID` int NOT NULL,
+  `BCSDateOfUpdate` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `BCSModifiedBy` varchar(50) DEFAULT 'Admin',
+  PRIMARY KEY (`BCSSetID`),
+  KEY `BCSBorrowerID` (`BCSBorrowerID`),
+  CONSTRAINT `borrower_change_sets_ibfk_1` FOREIGN KEY (`BCSBorrowerID`) REFERENCES `borrowers` (`borrowerID`)
+) ENGINE=InnoDB AUTO_INCREMENT=110001 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
-DESCRIBE borrowers;
-DESCRIBE loanAccounts;
-DESCRIBE payments;
+--
+-- Table structure for table `borrowers`
+--
 
-INSERT INTO borrowers (
-    borrowerName,
-    borrowerBirthday,
-    borrowerGender,
-    borrowerAddress,
-    borrowerPhoneNo,
-    borrowerEmailAddress,
-    borrowerStatus,
-    borrowerDateOfCreation
-) VALUES (
-    'John Smith',
-    '2000-05-15',
-    'M',
-    'Bulacan, Philippines',
-    '09123456789',
-    'john@example.com',
-    'ACTIVE',
-    '2026-11-07'
-), (
-    'Matias Zack',
-    '2008-01-21',
-    'M',
-    'Bulacan, Philippines',
-    '09123456789',
-    'matias@example.com',
-    'ACTIVE',
-    '2026-11-07'
-), (
-    'Shiela Malorie',
-    '2006-08-28',
-    'F',
-    'Bulacan, Philippines',
-    '09123456789',
-    'shiela@example.com',
-    'ACTIVE',
-    '2026-11-07'
-);
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `borrowers` (
+  `borrowerID` int NOT NULL AUTO_INCREMENT,
+  `borrowerName` varchar(100) NOT NULL,
+  `borrowerBirthday` date NOT NULL,
+  `borrowerGender` char(1) DEFAULT NULL,
+  `borrowerAddress` varchar(255) DEFAULT NULL,
+  `borrowerPhoneNo` varchar(20) NOT NULL,
+  `borrowerEmailAddress` varchar(50) DEFAULT NULL,
+  `borrowerStatus` varchar(30) NOT NULL DEFAULT 'INACTIVE',
+  `borrowerDateOfCreation` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `borrowerLatestUpdate` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`borrowerID`),
+  UNIQUE KEY `uq_borrower_email_address` (`borrowerEmailAddress`),
+  CONSTRAINT `chk_borrower_gender` CHECK ((`borrowerGender` in (_utf8mb4'M',_utf8mb4'F'))),
+  CONSTRAINT `chk_borrower_status` CHECK ((`borrowerStatus` in (_utf8mb4'ACTIVE',_utf8mb4'INACTIVE')))
+) ENGINE=InnoDB AUTO_INCREMENT=100001 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
-INSERT INTO loanAccounts (
-    loanAccountBorrowerID,
-    loanAccountPrincipalAmount,
-    loanAccountInterestType,
-    loanAccountInterestRate,
-    loanAccountNumberInYears,
-    loanAccountDateOfCreation,
-    loanAccountStatus
-)
-VALUES (
-    1,
-    10000.00,
-    'SIMPLE',
-    5.00,
-    2.00,
-    '2026-11-07',
-    'ACTIVE'
-), (
-    2,
-    20000.00,
-    'SIMPLE',
-    3.00,
-    10.00,
-    '2026-11-07',
-    'ACTIVE'
-), (
-    1,
-    30000.00,
-    'SIMPLE',
-    2.00,
-    2.00,
-    '2026-11-07',
-    'ACTIVE'
-), (
-    3,
-    5000.00,
-    'SIMPLE',
-    7.00,
-    3.00,
-    '2026-11-07',
-    'ACTIVE'
-), (
-    1,
-    3000.00,
-    'SIMPLE',
-    5.00,
-    5.00,
-    '2026-11-07',
-    'ACTIVE'
-);
+--
+-- Table structure for table `loanAccount_audit_logs`
+--
 
-INSERT INTO payments (
-    paymentTitle,
-    paymentLoanAccountID,
-    paymentAmount,
-    paymentDate,
-    paymentMethod
-)
-VALUES (
-    'First Monthly Payment',
-    1,
-    500.00,
-    '2026-12-07',
-    'CASH'
-), ('Second Monthly Payment',
-    1,
-    1500.00,
-    '2026-12-07',
-    'CASH'
-), ('First Monthly Payment',
-    2,
-    5000.00,
-    '2026-12-07',
-    'CASH'
-), ('Third Monthly Payment',
-    1,
-    5000.00,
-    '2026-12-07',
-    'CASH'
-), ('Second Monthly Payment',
-    2,
-    10000.00,
-    '2026-12-07',
-    'CASH'
-), ('First Monthly Payment',
-    3,
-    3000.00,
-    '2026-12-07',
-    'CASH'
-), ('First Monthly Payment',
-    4,
-    1000.00,
-    '2026-12-07',
-    'CASH'
-), ('Fourth Monthly Payment',
-    1,
-    500.00,
-    '2026-12-07',
-    'CASH'
-), ('First Monthly Payment',
-    5,
-    5000.00,
-    '2026-12-07',
-    'CASH'
-), ('Second Monthly Payment',
-    5,
-    1000.00,
-    '2026-12-07',
-    'CASH'
-);
-*/
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `loanAccount_audit_logs` (
+  `LALLogID` int NOT NULL AUTO_INCREMENT,
+  `LAL_LCSSetID` int NOT NULL,
+  `LALFieldOfChange` varchar(100) NOT NULL,
+  `LALOldValue` text,
+  `LALNewValue` text,
+  PRIMARY KEY (`LALLogID`),
+  KEY `LAL_LCSSetID` (`LAL_LCSSetID`),
+  CONSTRAINT `loanAccount_audit_logs_ibfk_1` FOREIGN KEY (`LAL_LCSSetID`) REFERENCES `loanAccount_change_sets` (`LCSSetID`),
+  CONSTRAINT `chk_loanAccount_fieldOfChange` CHECK ((`LALFieldOfChange` in (_utf8mb4'loanAccount.loanAccountBorrowerID',_utf8mb4'loanAccount.loanAccountPrincipalAmount',_utf8mb4'loanAccount.loanAccountInterestType',_utf8mb4'loanAccount.loanAccountInterestRate',_utf8mb4'loanAccount.loanAccountNumberInYears',_utf8mb4'loanAccount.loanAccountStatus',_utf8mb4'loanAccount.loanAccountOutstandingBalance')))
+) ENGINE=InnoDB AUTO_INCREMENT=220001 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
-SHOW CREATE TABLE payment_audit_logs;
+--
+-- Table structure for table `loanAccount_change_sets`
+--
 
-DESCRIBE payment_change_sets;
-DESCRIBE payment_audit_logs;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `loanAccount_change_sets` (
+  `LCSSetID` int NOT NULL AUTO_INCREMENT,
+  `LCSLoanAccountID` int NOT NULL,
+  `LCSDateOfUpdate` datetime DEFAULT CURRENT_TIMESTAMP,
+  `LCSModifiedBy` varchar(50) DEFAULT 'Admin',
+  PRIMARY KEY (`LCSSetID`),
+  KEY `LCSLoanAccountID` (`LCSLoanAccountID`),
+  CONSTRAINT `loanAccount_change_sets_ibfk_1` FOREIGN KEY (`LCSLoanAccountID`) REFERENCES `loanAccounts` (`loanAccountID`)
+) ENGINE=InnoDB AUTO_INCREMENT=210001 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
-DESCRIBE borrowers;
-DESCRIBE loanAccounts;
-DESCRIBE payments;
+--
+-- Table structure for table `loanAccounts`
+--
 
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `loanAccounts` (
+  `loanAccountID` int NOT NULL AUTO_INCREMENT,
+  `loanAccountBorrowerID` int NOT NULL,
+  `loanAccountPrincipalAmount` decimal(12,2) NOT NULL,
+  `loanAccountInterestType` varchar(20) NOT NULL,
+  `loanAccountInterestRate` decimal(5,2) NOT NULL,
+  `loanAccountNumberInYears` decimal(5,2) NOT NULL,
+  `loanAccountDateOfCreation` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `loanAccountStatus` varchar(30) NOT NULL DEFAULT 'ACTIVE',
+  `loanAccountLatestUpdate` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`loanAccountID`),
+  KEY `loanAccountBorrowerID` (`loanAccountBorrowerID`),
+  CONSTRAINT `loanaccounts_ibfk_1` FOREIGN KEY (`loanAccountBorrowerID`) REFERENCES `borrowers` (`borrowerID`),
+  CONSTRAINT `chk_loan_account_interest_type` CHECK ((`loanAccountInterestType` in (_utf8mb4'SIMPLE',_utf8mb4'COMPOUND'))),
+  CONSTRAINT `chk_loan_account_status` CHECK ((`loanAccountStatus` in (_utf8mb4'ACTIVE',_utf8mb4'INACTIVE',_utf8mb4'FULLY PAID')))
+) ENGINE=InnoDB AUTO_INCREMENT=200001 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
+--
+-- Table structure for table `payment_audit_logs`
+--
+
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `payment_audit_logs` (
+  `PALLogID` int NOT NULL AUTO_INCREMENT,
+  `PAL_PCSSetID` int NOT NULL,
+  `PALFieldOfChange` varchar(100) NOT NULL,
+  `PALOldValue` text,
+  `PALNewValue` text,
+  PRIMARY KEY (`PALLogID`),
+  KEY `PAL_PCSSetID` (`PAL_PCSSetID`),
+  CONSTRAINT `payment_audit_logs_ibfk_1` FOREIGN KEY (`PAL_PCSSetID`) REFERENCES `payment_change_sets` (`PCSSetID`),
+  CONSTRAINT `chk_payment_fieldOfChange` CHECK ((`PALFieldOfChange` in (_utf8mb4'payment.paymentTitle',_utf8mb4'payment.paymentLoanAccountID',_utf8mb4'payment.paymentAmount',_utf8mb4'payment.paymentMethod')))
+) ENGINE=InnoDB AUTO_INCREMENT=320001 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `payment_change_sets`
+--
+
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `payment_change_sets` (
+  `PCSSetID` int NOT NULL AUTO_INCREMENT,
+  `PCSPaymentID` int NOT NULL,
+  `PCSDateOfUpdate` datetime DEFAULT CURRENT_TIMESTAMP,
+  `PCSModifiedBy` varchar(50) DEFAULT 'Admin',
+  PRIMARY KEY (`PCSSetID`),
+  KEY `PCSLoanAccountID` (`PCSPaymentID`),
+  CONSTRAINT `payment_change_sets_ibfk_1` FOREIGN KEY (`PCSPaymentID`) REFERENCES `loanAccounts` (`loanAccountID`)
+) ENGINE=InnoDB AUTO_INCREMENT=310001 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `payments`
+--
+
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `payments` (
+  `paymentID` int NOT NULL AUTO_INCREMENT,
+  `paymentTitle` varchar(100) NOT NULL,
+  `paymentLoanAccountID` int NOT NULL,
+  `paymentAmount` decimal(12,2) NOT NULL,
+  `paymentDateOfCreation` datetime DEFAULT CURRENT_TIMESTAMP,
+  `paymentMethod` varchar(30) NOT NULL,
+  `paymentLatestUpdate` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`paymentID`),
+  KEY `paymentLoanAccountID` (`paymentLoanAccountID`),
+  CONSTRAINT `payments_ibfk_1` FOREIGN KEY (`paymentLoanAccountID`) REFERENCES `loanAccounts` (`loanAccountID`)
+) ENGINE=InnoDB AUTO_INCREMENT=300001 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+
+-- Dump completed on 2026-12-30 18:02:52
