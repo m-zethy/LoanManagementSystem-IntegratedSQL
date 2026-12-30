@@ -7,10 +7,10 @@ This version continues my [file-based Java Swing version](https://github.com/m-z
 ## Project Series
 
 1. [Java Swing with file storage](https://github.com/m-zethy/JavaSwingProjectOOP)
-2. **Java Swing with MySQL** (you are here)
-3. API in pure Java (unfinished)
-4. REST API with Spring Boot
-5. Java Swing client application
+2. [**Java Swing with MySQL**](https://github.com/m-zethy/LoanManagementSystem-IntegratedSQL) (you are here)
+3. [API in pure Java](https://github.com/m-zethy/LoanManagementSystemAPI-PureJava) (unfinished)
+4. [REST API with Spring Boot](https://github.com/m-zethy/LoanManagementSystemAPI-SpringBoot)
+5. [Java Swing client application](https://github.com/m-zethy/LoanManagementSystemAPI-ClientSide)
 
 ### What changed from version 1
 
